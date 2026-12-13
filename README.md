@@ -55,6 +55,11 @@ The initializer waits for a successful SQL query, then runs
 [bank_app/schema.sql](bank_app/schema.sql) once and exits. Check
 `docker compose logs init sqlserver` if startup fails.
 
+On Linux, if the initializer reports access denied opening `/schema.sql`
+(error `0x80070005`), the checkout may restrict reads to the file owner.
+The container runs as a separate user. Run `chmod a+r bank_app/schema.sql`
+and retry `docker compose up -d`. Keep `.env` private.
+
 Connect to `127.0.0.1,1433` and select `bank_management`. The local setup
 uses `sqlcmd -C` to trust the development server's self-signed certificate.
 To rerun initialization while the server is healthy, use
