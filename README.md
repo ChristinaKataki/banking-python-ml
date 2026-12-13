@@ -6,7 +6,9 @@ See the [planned layout and request flow](ARCHITECTURE.md).
 
 ## Bank app development setup
 
-Use Python 3.12. From the repository root, create a virtual environment once
+Developed and tested with Python 3.12.
+
+From the repository root, create a virtual environment once
 to keep this project's packages separate from other Python projects.
 
 ```sh
