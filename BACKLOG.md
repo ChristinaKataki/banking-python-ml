@@ -1,12 +1,12 @@
 # Validata backlog
 
-Start with **VAL-001**. Work down the list, finishing the bank app before
+Work down the list, finishing the bank app before
 starting the independent loan study. Each checkbox describes a result we can
 verify. Check it off in the PR that delivers it.
 
 ## Foundations
 
-- [ ] **VAL-001 — Sketch the project.** Agree on a small folder layout and draw how a request to list banks travels from the browser to SQL Server and back.
+- [x] **VAL-001 — Sketch the project.** Agree on a small folder layout and draw how a request to list banks travels from the browser to SQL Server and back.
 - [ ] **VAL-002 — Set up Python.** Verify that a fresh virtual environment can install the documented dependencies and run pytest.
 
 ## Bank app · Database
