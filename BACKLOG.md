@@ -7,7 +7,7 @@ verify. Check it off in the PR that delivers it.
 ## Foundations
 
 - [x] **VAL-001 — Sketch the project.** Agree on a small folder layout and draw how a request to list banks travels from the browser to SQL Server and back.
-- [ ] **VAL-002 — Set up Python.** Verify that a fresh virtual environment can install the documented dependencies and run pytest.
+- [x] **VAL-002 — Set up Python.** Verify that a fresh virtual environment can install the documented dependencies and run pytest.
 
 ## Bank app · Database
 
