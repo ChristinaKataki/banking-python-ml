@@ -62,4 +62,4 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 ## Optional follow-ups
 
-- [ ] **VAL-031 — Track bank creation and modification times.** If needed, add UTC `created_at` and `updated_at` fields. Verify that inserting a bank sets both and editing it refreshes only `updated_at`.
+- [ ] **VAL-031 — Track bank creation and modification times.** Store `created_at` and `updated_at` as SQL Server `DATETIMEOFFSET(3)` values. Verify both use the UTC offset (`+00:00`) after inserts and edits. Verify that inserting a bank sets both and editing it refreshes only `updated_at`.
