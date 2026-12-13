@@ -56,3 +56,36 @@ For example, suppose a future requirement says every bank edit must also
 create an audit record. A shared `update_bank()` service could coordinate
 both writes in one transaction so either both succeed or neither does.
 We could test that behavior once, independently of HTML and JSON.
+
+## Bank table
+
+The `bank_management` database will store banks in `dbo.banks`. SQL Server
+assigns the ID. Users supply both the name and the location.
+
+| Column | SQL Server definition | Purpose |
+| --- | --- | --- |
+| `id` | `INT IDENTITY(1,1) PRIMARY KEY` | A unique, stable identifier that stays the same when a bank is renamed. |
+| `name` | `NVARCHAR(150) NOT NULL` | A required bank name, including names written in Greek or other scripts. |
+| `location` | `NVARCHAR(255) NOT NULL` | A required location with room for a city or a longer address. |
+
+Python will reject blank input and explain which field needs attention.
+Because `NOT NULL` still allows empty strings, SQL Server will also enforce
+`CHECK (LEN(name) > 0)` and `CHECK (LEN(location) > 0)`. SQL Server's
+`LEN` ignores trailing spaces, so these checks reject empty or space-only
+values. Python will also catch other whitespace such as tabs.
+
+Only the ID must be unique. Two branches of the same bank could share a
+name and city, and the brief gives no rule for treating them as duplicates.
+
+### Why use an integer instead of a UUID?
+
+One SQL Server database assigns every ID, so a sequence starting at 1
+with an increment of 1 is enough. An `INT` uses 4 bytes and makes a URL
+like `/api/banks/42` easy to read. Sequential IDs are easy to guess, so
+knowing an ID should never count as permission to access a record.
+
+A UUID lets independent systems create IDs without coordinating, which
+would help if branches created records offline and synchronized them later.
+SQL Server stores a UUID as a 16-byte `UNIQUEIDENTIFIER`. That makes index
+keys larger, and random UUIDs can cause more page splits when used as a
+clustered key. Revisit this choice if we need independent ID generation.

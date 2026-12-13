@@ -11,7 +11,7 @@ verify. Check it off in the PR that delivers it.
 
 ## Bank app · Database
 
-- [ ] **VAL-003 — Design the banks table.** Choose types and constraints for the primary key `id`, `name` and `location`. Explain which values are required.
+- [x] **VAL-003 — Design the banks table.** Choose types and constraints for the primary key `id`, `name` and `location`. Explain which values are required.
 - [ ] **VAL-004 — Initialize SQL Server.** Provide a script that creates the database and table. Verify a second run preserves existing rows.
 - [ ] **VAL-005 — Connect from Python.** Read connection settings outside source control, run a test query and close the connection.
 
@@ -59,3 +59,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 - [ ] **VAL-028 — Write the report.** Summarize the data, methods, comparison and recommendations. Include instructions to reproduce the results.
 - [ ] **VAL-029 — Check the brief.** Match each [PDF requirement](Validata%20Group_Python_ML%20Task%20%282%29.pdf) to a file, test or report section and resolve any gaps.
 - [ ] **VAL-030 — Rehearse delivery.** Follow the README in a clean environment, run the app and tests, and regenerate the loan study results.
+
+## Optional follow-ups
+
+- [ ] **VAL-031 — Track bank creation and modification times.** Store `created_at` and `updated_at` as SQL Server `DATETIMEOFFSET(3)` values. Verify both use the UTC offset (`+00:00`) after inserts and edits. Verify that inserting a bank sets both and editing it refreshes only `updated_at`.
