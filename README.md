@@ -209,3 +209,18 @@ curl http://127.0.0.1:5000/api/banks/1
 The PUT returns HTTP 200 and the updated bank. Check that the GET returns
 the same ID and both new values. A missing bank returns 404. The same
 validation rules and errors apply as for creation.
+
+## Delete a bank
+
+Create two test banks locally. Replace `1` below with the ID of the test
+bank you want to permanently delete.
+
+```bash
+curl -i -X DELETE http://127.0.0.1:5000/api/banks/1
+curl -i http://127.0.0.1:5000/api/banks/1
+curl http://127.0.0.1:5000/api/banks
+```
+
+Expect HTTP 204 with an empty body, then 404 for the deleted ID.
+Check that the list still contains the other bank. Repeating the DELETE
+returns 404 because the bank is already gone.

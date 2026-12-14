@@ -91,6 +91,16 @@ SQL Server's `OUTPUT INSERTED` returns the values after the update in the
 same statement. If no row matches, `fetchone()` returns `None` and Flask
 responds with 404. This saves a separate lookup.
 
+### How does DELETE detect a missing bank?
+
+The primary key limits the deletion to one row. SQL Server's
+`OUTPUT DELETED.id` returns the ID only when the statement removes a row.
+This lets Flask return 204 for a deletion or 404 for a missing ID
+without a separate existence check.
+
+Repeating the request leaves the database in the same state even though
+the status changes from 204 to 404. This is what makes DELETE idempotent.
+
 ## Bank table
 
 The `bank_management` database will store banks in `dbo.banks`. SQL Server
