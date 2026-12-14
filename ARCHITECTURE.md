@@ -161,5 +161,17 @@ because they have multiple named fields.
 Flask renders `banks.html` for the directory and `bank.html` for a single
 bank. Both extend `base.html` for the shared header and styles. Jinja
 escapes saved text by default. Links use the bank ID because two banks
-can have the same name. The read-only page gives each directory link a
-destination before VAL-014 adds deletion controls.
+can have the same name. The detail page links to the edit form.
+
+## Adding and editing banks
+
+Both pages use `bank_form.html` because they collect the same fields.
+GET opens an empty form at `/banks/new` or loads the current bank at
+`/banks/<id>/edit`. POST submits to the same URL. The URL determines
+which bank to update, so the form needs no hidden ID.
+
+The form and JSON API both call `validate_bank` in `validation.py`.
+If validation fails, Flask renders the original form values alongside
+the errors. Only validated values reach the database. After saving,
+HTTP 303 directs the browser to GET the bank details. Refreshing that
+page repeats the read and avoids a second submission.

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set title = "Edit bank" if bank_id else "Add bank" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <a href="{{ url_for('banks_page') }}">← Bank directory</a>
+  <h1>{{ title }} {% if bank_id %}<span class="badge rounded-pill">#{{ bank_id }}</span>{% endif %}</h1>
+  <form method="post" class="panel p-4" novalidate>
+    {% if errors %}
+      <p class="text-danger-emphasis" role="alert">Check the submitted fields and try again.</p>
+    {% endif %}
+    {% for field, label in [('name', 'Bank name'), ('location', 'Location')] %}
+      <div class="mb-4">
+        <label class="form-label" for="{{ field }}">{{ label }}</label>
+        <input id="{{ field }}" name="{{ field }}" required value="{{ values.get(field, '') }}"
+               class="form-control {% if errors.get(field) %}is-invalid{% endif %}"
+               {% if errors.get(field) %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+        {% if errors.get(field) %}
+          <div class="invalid-feedback" id="{{ field }}-error">{{ errors[field] if values.get(field, "").strip() else label ~ " is required." }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-info me-3" type="submit">{{ "Save changes" if bank_id else "Add bank" }}</button>
+    <a href="{{ url_for('bank_page', raw_id=bank_id) if bank_id else url_for('banks_page') }}">Cancel</a>
+  </form>
+{% endblock %}
