@@ -35,7 +35,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 ## Bank app · Verification and handoff
 
-- [ ] **VAL-016 — Review tests.** Match every Flask route and HTTP method to pytest unit tests and fill gaps in success and error cases.
+- [x] **VAL-016 — Review tests.** Match every Flask route and HTTP method to pytest unit tests and fill gaps in success and error cases.
 - [ ] **VAL-017 — Test the full workflow.** Use a test SQL Server database and verify changes made in the browser appear through the API and vice versa.
 - [ ] **VAL-018 — Write setup instructions.** Cover dependencies, database initialization, configuration, startup, the client and tests in the README.
 

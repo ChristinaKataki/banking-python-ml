@@ -30,6 +30,7 @@ python -m pytest -q bank_app/tests
 
 The setup tests check that the SQL Server driver loads and that Flask can
 read JSON prepared by Requests. They run without a database or web server.
+See the [route test map](bank_app/tests/README.md) to find tests by URL and HTTP method.
 
 ## Start Flask locally
 

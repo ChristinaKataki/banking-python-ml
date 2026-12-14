@@ -45,3 +45,18 @@ def test_valid_id_reaches_database_as_integer(raw_id, expected):
 
     lookup.assert_called_once_with(bank_id=expected)
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("method, path", [("POST", "/api/banks"), ("PUT", "/api/banks/1")])
+def test_valid_json_with_wrong_content_type_skips_database(method, path):
+    with patch("bank_app.database.get_connection") as connect:
+        response = app.test_client().open(
+            path,
+            method=method,
+            data='{"name":"City","location":"Athens"}',
+            content_type="text/plain",
+        )
+
+    assert response.status_code == 415
+    assert response.get_json() == {"errors": {"body": "Use Content-Type application/json."}}
+    connect.assert_not_called()
