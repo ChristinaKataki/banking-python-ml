@@ -1,26 +1,38 @@
-# Validata
+# Bank management app
 
-We'll build a bank management app and compare two models for predicting loan approval, as outlined in the [project brief](Validata%20Group_Python_ML%20Task%20%282%29.pdf).
+Manage banks through a Flask web interface, a JSON API or a Python client.
+They share a Microsoft SQL Server database. The loan study in the
+[project brief](Validata%20Group_Python_ML%20Task%20%282%29.pdf) is a separate task.
 
-See the [planned layout and request flow](ARCHITECTURE.md).
+[Architecture](ARCHITECTURE.md) · [Route tests](bank_app/tests/README.md) · [API examples](#create-a-bank)
 
-## Bank app development setup
+## Run locally
 
-Developed and tested with Python 3.12.
+Use Python 3.12 and either Docker Compose v2 or an existing SQL Server.
+Run commands from the repository root, the folder containing `compose.yaml`.
+Keep port 5000 free for Flask. This guide uses the local development server.
+Keep it on localhost because the app has no authentication.
 
-From the repository root, create a virtual environment once
-to keep this project's packages separate from other Python projects.
+### 1. Install dependencies and run the tests
 
-```sh
-python -m venv .venv
+Create the virtual environment once. Activate it again whenever you open
+a terminal.
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-Activate it whenever you open a new terminal.
+**Linux or macOS**
 
-- macOS or Linux (Bash or Zsh) — `source .venv/bin/activate`
-- Windows (PowerShell) — `.\.venv\Scripts\Activate.ps1`
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
 
-Install the dependencies and check the setup.
+**All platforms**
 
 ```sh
 python -m pip install -r bank_app/requirements.txt
@@ -28,91 +40,83 @@ python -m pip check
 python -m pytest -q bank_app/tests
 ```
 
-The setup tests check that the SQL Server driver loads and that Flask can
-read JSON prepared by Requests. They run without a database or web server.
-See the [route test map](bank_app/tests/README.md) to find tests by URL and HTTP method.
+The [pinned packages](bank_app/requirements.txt) include the database driver
+and pytest. The unit tests run without SQL Server or Flask running.
 
-## Start Flask locally
+### 2. Configure local credentials
 
-From the repository root with the virtual environment active, run
+Copy [.env.example](.env.example) to `.env` in the repository root.
+Use `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env`
+in Bash. If you have a local file already, edit it in place. Git ignores it.
 
-```sh
-python -m flask --app bank_app.app run
-```
+For Docker, leave the host, port, database and username at their defaults.
+Set two different passwords now. You will use them in step 4.
 
-Open `http://127.0.0.1:5000/health` in your browser. You should see
-`{"status":"ok"}`. This checks that Flask can respond even when SQL Server
-is offline. Press Ctrl+C in the terminal to stop the development server.
+| Variable | Purpose |
+| --- | --- |
+| `MSSQL_SA_PASSWORD` | Docker's SQL Server administrator (`sa`) |
+| `DB_PASSWORD` | Flask's limited SQL login (`bank_app`) |
 
-## Start SQL Server for development
+Choose unique passwords of at least 12 characters with uppercase and
+lowercase letters, digits and symbols. For this walkthrough avoid single
+quotes and dollar signs to simplify pasting into SQL. Enclose each value
+in single quotes in `.env`. Shell variables override the file.
 
-Use Docker Compose v2 with Linux containers on an x86-64 host. Allow at
-least 2 GB of memory for SQL Server and keep local port 1433 free.
-The Compose file starts SQL Server 2022 Developer Edition for development
-and testing. Starting it accepts [Microsoft's license terms](https://aka.ms/useterms).
+### 3. Initialize SQL Server
 
-1. Copy [.env.example](.env.example) to `.env` in the repository root.
-2. Set `MSSQL_SA_PASSWORD` in `.env` to a unique password. Use at least
-   12 characters with uppercase and lowercase letters, digits and symbols.
-   Single-quote the value to keep characters like `$` literal. Keep this
-   administrator password local. Git ignores `.env`.
-3. From the repository root, run the following commands.
+Choose **one** option.
+
+#### Option A — Docker
+
+Start Docker with Linux containers on an x86-64 host. Reserve at least
+2 GB of memory for SQL Server and keep port 1433 free. Starting the
+SQL Server 2022 Developer container accepts
+[Microsoft's license terms](https://aka.ms/useterms).
 
 ```sh
 docker compose up -d
 docker compose ps -a
 ```
 
-Wait for `sqlserver` to show **healthy** and `init` to show **Exited (0)**.
-The initializer waits for a successful SQL query, then runs
-[bank_app/schema.sql](bank_app/schema.sql) once and exits. Check
-`docker compose logs init sqlserver` if startup fails.
+Repeat the second command until `sqlserver` is **healthy** and `init`
+shows **Exited (0)**. This is normal. The initializer runs
+[bank_app/schema.sql](bank_app/schema.sql) to create `bank_management`
+and `dbo.banks`, then exits.
 
-On Linux, if the initializer reports access denied opening `/schema.sql`
-(error `0x80070005`), the checkout may restrict reads to the file owner.
-The container runs as a separate user. Run `chmod a+r bank_app/schema.sql`
-and retry `docker compose up -d`. Keep `.env` private.
+If `init` exits with code 1, check `docker compose logs init`.
+On Linux, if the initializer cannot read `/schema.sql` (error
+`0x80070005`), run `chmod a+r bank_app/schema.sql` and retry
+`docker compose up -d`. Keep `.env` private.
 
-Connect to `127.0.0.1,1433` and select `bank_management`. The local setup
-uses `sqlcmd -C` to trust the development server's self-signed certificate.
-To rerun initialization while the server is healthy, use
-`docker compose run --rm init`. The script creates missing objects and leaves
-existing tables and rows alone. It does not migrate older schemas.
+#### Option B — Existing SQL Server
 
-Run `docker compose down` to stop the services. The named volume retains
-the data and the original administrator password. Editing `.env` alone
-won't change that password.
+Skip Docker and leave `MSSQL_SA_PASSWORD` empty. Execute the entire
+[SQL script](bank_app/schema.sql) in SQL Server Management Studio (SSMS)
+with permission to create the database and table, or use
+`sqlcmd -S SERVER -U LOGIN -b -i bank_app/schema.sql`.
+The script creates missing objects and preserves existing rows. It does
+not migrate an older schema.
 
-### Using an existing SQL Server
+Set `DB_HOST`, `DB_PORT`, `DB_NAME` (normally `bank_management`),
+`DB_USER` and `DB_PASSWORD` in `.env` for your server. If this SQL login
+already has SELECT, INSERT, UPDATE and DELETE on `dbo.banks`, skip step 4.
 
-Open `bank_app/schema.sql` in SQL Server Management Studio and execute the
-whole file, or run `sqlcmd -S SERVER -U LOGIN -b -i bank_app/schema.sql`
-with your own server and login. Use an account with permission to create
-the database if missing and create tables in it. The script uses `GO` to
-separate batches.
+### 4. Create the application login once
 
-### Check that setup preserves rows
+For Docker, open the SQL prompt inside the running container.
 
-On a disposable development instance, run the following query after setup.
-Record the returned ID. Run setup again, then repeat just the SELECT.
-The same row and ID should still be present exactly once.
-
-```sql
-INSERT INTO bank_management.dbo.banks (name, location)
-VALUES (N'Setup test', N'Αθήνα');
-
-SELECT id, name, location FROM bank_management.dbo.banks
-WHERE name = N'Setup test';
+```sh
+docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b
 ```
 
-## Connect Python to SQL Server
+When prompted, enter the **administrator password** without surrounding
+quotes. The `-C` flag trusts the local development certificate.
+Alternatively, connect using SSMS as an administrator. The Docker server
+address in SSMS is `127.0.0.1,1433`.
 
-After initialization, use a separate login for the app. If you already have
-a login with read and write access to `dbo.banks`, skip the SQL below.
-
-For local development, connect as an administrator in SQL Server Management
-Studio. Replace the placeholder with a unique strong password and run this
-once per database volume. Keep the password out of saved scripts.
+At the SQL prompt or in an SSMS query window, replace `<replace before running>`
+with the **DB_PASSWORD** value, keeping one pair of single quotes.
+Run this once for a fresh database. Do not save the filled-in script.
 
 ```sql
 USE master;
@@ -126,20 +130,106 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.banks TO bank_app;
 GO
 ```
 
-Copy the five `DB_*` entries from [.env.example](.env.example) into your
-local `.env` if missing. Set `DB_PASSWORD` to the app login's password.
-The sample host, port, database and username match the local setup above.
-Shell variables override values in the file.
+In sqlcmd, press Enter after the final `GO`, then type `EXIT` and press
+Enter to return to the shell.
 
-With the virtual environment active and dependencies installed, run this
-from the repository root.
+### 5. Check the connection and start Flask
 
 ```sh
 python -m bank_app.database
 ```
 
-An empty table prints `Connected. Bank count: 0`. The command only reads
-the table. The `with` block closes the connection even if the query fails.
+Expect `Connected. Bank count: 0` on a fresh database. Once that succeeds,
+start Flask and leave this terminal running.
+
+```sh
+python -m flask --app bank_app.app run
+```
+
+Open **[the bank directory](http://127.0.0.1:5000/banks)**. The root URL
+`/` has no page. [Health](http://127.0.0.1:5000/health) checks Flask only.
+[The JSON list](http://127.0.0.1:5000/api/banks) should show `[]` initially.
+
+## Browse saved banks
+
+With Flask and SQL Server running, open http://127.0.0.1:5000/banks.
+Select **Add bank**. Enter a name and submit with a blank location.
+Check that the name stays in the form and the location error appears.
+Fill in the location and save. Refresh the detail page and confirm the
+directory shows only one new entry.
+
+Select **Edit bank** on the detail page. Change the location and select
+**Cancel** to discard it. Repeat with **Save changes** and confirm the
+location changes while the ID stays the same.
+
+Bootstrap styling loads from jsDelivr and requires internet access.
+
+### Check browser deletion
+
+Create two test banks with the same name and different locations. Open
+one and select **Delete bank**. Check the ID and location, then select
+**Cancel**. Both banks should still appear in the directory.
+
+Repeat and confirm with the red **Delete bank** button. This permanently
+deletes the selected record. Refresh the directory and verify that the
+other bank is still there.
+
+## Run the Python API client
+
+Start SQL Server and Flask locally using the steps above. In a second
+terminal, activate the same virtual environment and run this command
+from the repository root.
+
+```bash
+python bank_app/api_client.py
+```
+
+The demo sends seven HTTP requests to `http://127.0.0.1:5000/api/banks`.
+It creates a test bank, checks the list, reads it, updates it, reads it again, deletes
+it and checks that the deleted ID returns 404. That final 404 is expected.
+A successful run ends with `All CRUD checks passed.`
+
+The demo writes real data to the local development database. It targets
+only the ID returned by creation. If the server stops during the run,
+the script exits with an error and a test row may remain. Check the ID
+printed at creation before removing any leftover test record.
+
+### Import the client
+
+With Flask running, try this read-only example in Python from the repository root.
+
+```python
+from bank_app.api_client import get_banks, get_bank
+
+banks = get_banks()
+if banks:
+    print(get_bank(banks[0]["id"]))
+```
+
+Importing the module sends no requests. The functions return decoded JSON
+without printing. `create_bank(name, location)` and
+`update_bank(bank_id, name, location)` return the saved bank.
+`delete_bank(bank_id)` returns `None` on success. HTTP 4xx and 5xx responses
+raise `requests.HTTPError`. Inspect `error.response` for the status and body.
+
+## Stop and restart
+
+Press Ctrl+C in the Flask terminal. If using Docker, run `docker compose down`.
+The volume retains rows, logins and the original administrator password.
+Next time, activate the environment, repeat the Docker startup in step 3
+if applicable, then run step 5. Skip login creation.
+
+## Troubleshooting
+
+- If initialization fails, inspect `docker compose logs init sqlserver`.
+  Editing `.env` alone cannot reset an existing SQL Server password.
+- If the connection check fails, check SQL Server readiness, shell
+  overrides and the app login from step 4. Restart Flask after editing
+  `.env`.
+
+## API examples
+
+The following examples are optional. Use Bash for the curl commands.
 
 ## Create a bank
 
@@ -241,65 +331,3 @@ Both return HTTP 400. The first explains the allowed ID range under
 A valid ID with no matching bank returns 404. Blank fields return 400
 with a message under each affected field. Sending a POST or PUT with
 a non-JSON content type returns 415.
-
-## Browse saved banks
-
-With Flask and SQL Server running, open http://127.0.0.1:5000/banks.
-Select **Add bank**. Enter a name and submit with a blank location.
-Check that the name stays in the form and the location error appears.
-Fill in the location and save. Refresh the detail page and confirm the
-directory shows only one new entry.
-
-Select **Edit bank** on the detail page. Change the location and select
-**Cancel** to discard it. Repeat with **Save changes** and confirm the
-location changes while the ID stays the same.
-
-Bootstrap styling loads from jsDelivr and requires internet access.
-
-### Check browser deletion
-
-Create two test banks with the same name and different locations. Open
-one and select **Delete bank**. Check the ID and location, then select
-**Cancel**. Both banks should still appear in the directory.
-
-Repeat and confirm with the red **Delete bank** button. This permanently
-deletes the selected record. Refresh the directory and verify that the
-other bank is still there.
-
-## Run the Python API client
-
-Start SQL Server and Flask locally using the steps above. In a second
-terminal, activate the same virtual environment and run this command
-from the repository root.
-
-```bash
-python bank_app/api_client.py
-```
-
-The demo sends seven HTTP requests to `http://127.0.0.1:5000/api/banks`.
-It creates a test bank, checks the list, reads it, updates it, reads it again, deletes
-it and checks that the deleted ID returns 404. That final 404 is expected.
-A successful run ends with `All CRUD checks passed.`
-
-The demo writes real data to the local development database. It targets
-only the ID returned by creation. If the server stops during the run,
-the script exits with an error and a test row may remain. Check the ID
-printed at creation before removing any leftover test record.
-
-### Import the client
-
-With Flask running, try this read-only example in Python from the repository root.
-
-```python
-from bank_app.api_client import get_banks, get_bank
-
-banks = get_banks()
-if banks:
-    print(get_bank(banks[0]["id"]))
-```
-
-Importing the module sends no requests. The functions return decoded JSON
-without printing. `create_bank(name, location)` and
-`update_bank(bank_id, name, location)` return the saved bank.
-`delete_bank(bank_id)` returns `None` on success. HTTP 4xx and 5xx responses
-raise `requests.HTTPError`. Inspect `error.response` for the status and body.
