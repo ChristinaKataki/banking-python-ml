@@ -275,12 +275,30 @@ from the repository root.
 python bank_app/api_client.py
 ```
 
-The client sends six HTTP requests to `http://127.0.0.1:5000/api/banks`.
-It creates a test bank, reads it, updates it, reads it again, deletes
+The demo sends seven HTTP requests to `http://127.0.0.1:5000/api/banks`.
+It creates a test bank, checks the list, reads it, updates it, reads it again, deletes
 it and checks that the deleted ID returns 404. That final 404 is expected.
 A successful run ends with `All CRUD checks passed.`
 
-The client writes real data to the local development database. It targets
+The demo writes real data to the local development database. It targets
 only the ID returned by creation. If the server stops during the run,
 the script exits with an error and a test row may remain. Check the ID
-in the printed URL before removing any leftover test record.
+printed at creation before removing any leftover test record.
+
+### Import the client
+
+With Flask running, try this read-only example in Python from the repository root.
+
+```python
+from bank_app.api_client import get_banks, get_bank
+
+banks = get_banks()
+if banks:
+    print(get_bank(banks[0]["id"]))
+```
+
+Importing the module sends no requests. The functions return decoded JSON
+without printing. `create_bank(name, location)` and
+`update_bank(bank_id, name, location)` return the saved bank.
+`delete_bank(bank_id)` returns `None` on success. HTTP 4xx and 5xx responses
+raise `requests.HTTPError`. Inspect `error.response` for the status and body.
