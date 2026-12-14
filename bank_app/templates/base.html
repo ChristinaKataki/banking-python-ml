@@ -1,24 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Banks{% endblock %} · Validata</title>
+  <title>{% block title %}Banks{% endblock %}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="{{ url_for('static', filename='banks.css') }}">
 </head>
 <body>
-  <header>
-    <div class="container">
-      <a class="brand" href="{{ url_for('banks_page') }}">
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="#66e3c2" d="M0 5h8l9 22H9zM22 5h9L20 27l-4-10z"/>
-        </svg>
-        Validata
-      </a>
-    </div>
-  </header>
+  <svg class="waves" viewBox="0 0 760 250" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="spectrum">
+        <stop stop-color="#57ebff" stop-opacity="0"/>
+        <stop offset=".35" stop-color="#57ebff"/>
+        <stop offset=".75" stop-color="#a28aff"/>
+        <stop offset="1" stop-color="#745aff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#spectrum)" stroke-width=".8">
+      {% for i in range(34) %}
+        <path d="M0 {{ 120 + 3*i }} C260 {{ 260 - 6*i }} 330 {{ -190 + 9*i }} 760 {{ 152 - 3*i }}"/>
+      {% endfor %}
+    </g>
+  </svg>
   <main class="container py-5">
     {% block content %}{% endblock %}
   </main>
