@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ bank.name }}?{% endblock %}
+{% block content %}
+  <a href="{{ url_for('web.banks_page') }}">← Bank directory</a>
+  <h1>Delete bank?</h1>
+  <form method="post" class="panel p-4">
+    <h2 class="h4">{{ bank.name }}</h2>
+    <p class="text-body-secondary">{{ bank.location }} · Bank ID {{ bank.id }}</p>
+    <p>This will permanently remove the bank from the directory. You can’t undo this action.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+      <a class="btn btn-outline-light" href="{{ url_for('web.bank_page', raw_id=bank.id) }}">Cancel</a>
+      <button class="btn btn-danger" type="submit" name="confirm" value="delete">Delete bank</button>
+    </div>
+  </form>
+{% endblock %}

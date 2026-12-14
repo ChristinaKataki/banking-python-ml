@@ -68,3 +68,23 @@ def edit_bank(raw_id: str):
         return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
 
     return redirect(url_for("web.bank_page", raw_id=bank_id), code=HTTPStatus.SEE_OTHER)
+
+
+@web.route("/banks/<raw_id>/delete", methods=["GET", "POST"])
+def delete_bank(raw_id: str):
+    bank_id, error = parse_bank_id(raw_id)
+    if error:
+        return render_template("bank.html", bank=None), HTTPStatus.BAD_REQUEST
+
+    if request.method == "POST" and request.form.get("confirm") == "delete":
+        deleted = database.delete_bank(bank_id=bank_id)
+        if not deleted:
+            return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
+
+        return redirect(url_for("web.banks_page"), code=HTTPStatus.SEE_OTHER)
+
+    bank = database.get_bank(bank_id=bank_id)
+    if bank is None:
+        return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
+
+    return render_template("delete_bank.html", bank=bank)

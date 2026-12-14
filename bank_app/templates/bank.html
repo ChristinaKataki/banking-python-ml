@@ -11,6 +11,7 @@
       <dd class="mb-0">{{ bank.location }}</dd>
     </dl>
     <a class="btn btn-info" href="{{ url_for('web.edit_bank', raw_id=bank.id) }}">Edit bank</a>
+    <a class="btn text-danger-emphasis ms-2" href="{{ url_for('web.delete_bank', raw_id=bank.id) }}">Delete bank</a>
   {% else %}
     <h1 class="mt-4">Bank not found</h1>
     <p>Check the link or return to the directory to see available banks.</p>

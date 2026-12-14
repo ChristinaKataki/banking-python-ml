@@ -254,3 +254,13 @@ Select **Edit bank** on the detail page. Change the location and select
 location changes while the ID stays the same.
 
 Bootstrap styling loads from jsDelivr and requires internet access.
+
+### Check browser deletion
+
+Create two test banks with the same name and different locations. Open
+one and select **Delete bank**. Check the ID and location, then select
+**Cancel**. Both banks should still appear in the directory.
+
+Repeat and confirm with the red **Delete bank** button. This permanently
+deletes the selected record. Refresh the directory and verify that the
+other bank is still there.

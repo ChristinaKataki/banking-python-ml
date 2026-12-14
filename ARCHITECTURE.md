@@ -193,3 +193,15 @@ If validation fails, Flask renders the original form values alongside
 the errors. Only validated values reach the database. After saving,
 HTTP 303 directs the browser to GET the bank details. Refreshing that
 page repeats the read and avoids a second submission.
+
+## Confirming deletion in the browser
+
+GET `/banks/<id>/delete` displays the name, location and ID so users can
+distinguish banks with the same name. Cancel links back to the details
+without submitting the form. This works without JavaScript.
+
+HTML forms support POST for writes. Only a POST carrying the delete
+button's confirmation value calls `database.delete_bank`. If the bank
+has already disappeared, the page returns 404. After a successful
+deletion, a 303 redirect takes the browser to the directory so refreshing
+repeats only the GET. The API continues to use HTTP DELETE.
