@@ -7,7 +7,8 @@ We'll add files as the [tickets](BACKLOG.md) need them.
 
 ```text
 bank_app/
-├── app.py             Flask entry point, page and API routes, shared validation
+├── app.py             Flask entry point, page and API routes
+├── validation.py      Shared checks for bank names and locations
 ├── database.py        SQL Server connections and bank queries
 ├── schema.sql         Database and table setup
 ├── templates/         Jinja HTML pages and forms, styled with Bootstrap
