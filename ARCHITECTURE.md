@@ -133,3 +133,14 @@ would help if branches created records offline and synchronized them later.
 SQL Server stores a UUID as a 16-byte `UNIQUEIDENTIFIER`. That makes index
 keys larger, and random UUIDs can cause more page splits when used as a
 clustered key. Revisit this choice if we need independent ID generation.
+
+## How does the API distinguish invalid and missing IDs?
+
+Flask passes the ID as text so the routes can return a JSON field error
+for values like `abc`. The default integer route would reject that URL
+before our code runs and Flask would send an HTML error page.
+
+GET, PUT and DELETE share `parse_bank_id`. It checks the positive SQL
+Server INT range before opening a connection. An invalid ID gets 400.
+For a valid ID, the database operation tells us whether the bank exists.
+A missing row gets 404.

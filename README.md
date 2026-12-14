@@ -224,3 +224,19 @@ curl http://127.0.0.1:5000/api/banks
 Expect HTTP 204 with an empty body, then 404 for the deleted ID.
 Check that the list still contains the other bank. Repeating the DELETE
 returns 404 because the bank is already gone.
+
+## Check API errors
+
+Run these requests locally and compare `GET /api/banks` before and after.
+The list should stay unchanged.
+
+```bash
+curl -i http://127.0.0.1:5000/api/banks/abc
+curl -i -X POST http://127.0.0.1:5000/api/banks -H 'Content-Type: application/json' -d '{'
+```
+
+Both return HTTP 400. The first explains the allowed ID range under
+`errors.id`. The second reports invalid JSON under `errors.body`.
+A valid ID with no matching bank returns 404. Blank fields return 400
+with a message under each affected field. Sending a POST or PUT with
+a non-JSON content type returns 415.
