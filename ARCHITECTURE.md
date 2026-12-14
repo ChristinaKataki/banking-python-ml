@@ -7,7 +7,8 @@ We'll add files as the [tickets](BACKLOG.md) need them.
 
 ```text
 bank_app/
-├── app.py             Flask entry point, page and API routes, shared validation
+├── app.py             Flask entry point, page and API routes
+├── schemas.py         Pydantic input validation and response fields
 ├── database.py        SQL Server connections and bank queries
 ├── schema.sql         Database and table setup
 ├── templates/         Jinja HTML pages and forms, styled with Bootstrap
@@ -44,7 +45,7 @@ without making an extra HTTP request inside Flask.
 
 - **HTTP and input.** Start in `app.py` so both routes are easy to find.
   For writes, extract fields from the form or JSON and pass them to the
-  same validation function. Each route formats errors for its own caller.
+  same `BankInput` model. Each route formats errors for its own caller.
 - **Storage.** Keep SQL in `database.py`. With one table, each operation
   maps naturally to a short query. Pass input values separately as query
   parameters so the driver handles them as data.
@@ -56,6 +57,22 @@ For example, suppose a future requirement says every bank edit must also
 create an audit record. A shared `update_bank()` service could coordinate
 both writes in one transaction so either both succeed or neither does.
 We could test that behavior once, independently of HTML and JSON.
+
+### Why pass named fields to the database?
+
+For `POST /api/banks`, Flask validates the request with `BankInput` and calls
+`database.create_bank(name=bank.name, location=bank.location)`. The `*` in
+the function signature requires callers to name both arguments. Both are
+strings, so a positional mix-up could otherwise store a city as a bank name.
+
+Passing the whole input model would save some repetition. With just two
+fields, spelling them out keeps the SQL code independent of Pydantic.
+The database returns the saved row as a dictionary. Flask uses
+`BankResponse` to select the public fields, so adding a database column
+won't accidentally expose it through the API.
+
+Revisit a shared model if several operations start passing the same long
+list of fields or if a bank gains business rules of its own.
 
 ## Bank table
 
