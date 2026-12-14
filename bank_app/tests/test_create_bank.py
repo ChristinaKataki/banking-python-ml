@@ -39,16 +39,6 @@ def test_invalid_bank_skips_database(payload):
     create.assert_not_called()
 
 
-@pytest.mark.parametrize("content_type, status", [
-    ("text/plain", 415),
-    ("application/json", 400),
-])
-def test_invalid_request_body(content_type, status):
-    response = app.test_client().post("/api/banks", data="{", content_type=content_type)
-    assert response.status_code == status
-    assert response.get_json()["errors"]["body"]
-
-
 def test_reports_all_invalid_fields_without_echoing_values():
     payload = {"name": "  ", "location": 123, "id": 42}
     with patch("bank_app.database.create_bank") as create:

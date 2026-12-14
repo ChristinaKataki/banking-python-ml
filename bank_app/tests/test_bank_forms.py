@@ -56,3 +56,25 @@ def test_bank_removed_before_save():
 
     assert response.status_code == 404
     assert "Bank not found" in response.text
+
+
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_invalid_edit_id_skips_database(method):
+    with patch("bank_app.database.get_connection") as connect:
+        response = app.test_client().open(
+            "/banks/abc/edit", method=method, data={"name": "City", "location": "Athens"}
+        )
+
+    assert response.status_code == 400
+    assert "Bank not found" in response.text
+    connect.assert_not_called()
+
+
+def test_missing_bank_has_no_edit_form():
+    with patch("bank_app.database.get_bank", return_value=None) as lookup:
+        response = app.test_client().get("/banks/7/edit")
+
+    lookup.assert_called_once_with(bank_id=7)
+    assert response.status_code == 404
+    assert "Bank not found" in response.text
+    assert "<form" not in response.text
