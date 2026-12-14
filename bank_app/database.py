@@ -1,30 +1,24 @@
 """SQL Server connections for the bank app."""
 
 import os
+from pathlib import Path
 
 import pymssql
+from dotenv import load_dotenv
+
+
+# Shell variables take precedence over the committed local demo settings.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
 
 
 def get_connection():
-    """Use local Docker defaults unless the shell specifies another server."""
-    host = os.getenv("DB_HOST", "127.0.0.1")
-    user = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    if host == "127.0.0.1" and user is None:
-        user = "sa"
-        if password is None:
-            password = "LocalSql!2026Demo"
-    if not user:
-        raise ValueError("Set DB_USER for your SQL Server login.")
-    if not password:
-        raise ValueError("Set DB_PASSWORD for your SQL Server login.")
-
+    """Open a SQL Server connection using the configured environment."""
     return pymssql.connect(
-        server=host,
-        port=os.getenv("DB_PORT", "1433"),
-        database=os.getenv("DB_NAME", "bank_management"),
-        user=user,
-        password=password,
+        server=os.environ["DB_HOST"],
+        port=os.environ["DB_PORT"],
+        database=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
         login_timeout=5,
     )
 

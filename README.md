@@ -57,12 +57,18 @@ docker compose run --rm init
 This starts SQL Server and runs [schema.sql](bank_app/schema.sql) to
 create the database and table. Wait for the command to finish. SQL Server
 stays running. You can repeat this command without losing saved banks.
-No credentials file, SQL editor or manual login creation is needed.
+Docker Compose and Python read the committed [.env](.env) automatically.
+No file copying, manual login creation or SQL editor is needed.
 
 **Local development only.** Flask uses the built-in `sa` login with a
 public development password and full control of this SQL Server instance.
 Use sample data on a trusted machine. The database port is bound to
 `127.0.0.1`. Never reuse this password on a shared or deployed server.
+
+If you created a private `.env` on an older branch, move it outside the
+repository **before switching branches**. Git can overwrite ignored files
+when checking out a tracked file. Never put real credentials in this
+tracked file.
 
 If switching from the previous setup, stop the old Flask process and run
 `docker compose down` before starting. Use a fresh terminal to avoid old
@@ -165,9 +171,10 @@ Studio with permission to create the database and table. Use your own SQL
 login with SELECT, INSERT, UPDATE and DELETE access to `bank_management.dbo.banks`.
 
 Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in the
-shell that starts Flask, then continue with step 3. Use your server's
-credentials. The app requires an explicit username and password for hosts other than
-`127.0.0.1`.
+shell that starts Flask, then continue with step 3. Override all five settings.
+Any omitted variable retains its local demo value, including the `sa`
+login. Use a separate terminal for local Docker commands so they never
+pick up your external database password.
 
 ## API examples
 

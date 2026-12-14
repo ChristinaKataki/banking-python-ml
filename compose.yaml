@@ -5,7 +5,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "LocalSql!2026Demo"
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
     ports:
       - "127.0.0.1:1433:1433"
     volumes:
@@ -28,7 +28,7 @@ services:
       sqlserver:
         condition: service_healthy
     environment:
-      SQLCMDPASSWORD: "LocalSql!2026Demo"
+      SQLCMDPASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
     volumes:
       - ./bank_app/schema.sql:/schema.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]

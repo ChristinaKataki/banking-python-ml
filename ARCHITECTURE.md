@@ -229,6 +229,11 @@ the client stops because it cannot reliably identify its test bank.
 Only the short-lived SQL client runs as container root to read the
 read-only schema mount on restrictive Linux checkouts.
 
+The tracked `.env` holds only public demo settings. Compose passes
+`DB_PASSWORD` to SQL Server and the initializer. Python loads the same
+file with python-dotenv so the Flask server and standalone connection
+check both work. Existing shell variables take precedence.
+
 For this local exercise, Flask uses SQL Server's built-in `sa` login.
 This removes the extra login script and a second password. The cost is
 full administrator access across the instance. Anyone who can reach

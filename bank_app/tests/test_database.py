@@ -1,3 +1,5 @@
+import os
+from importlib import reload
 from unittest.mock import patch
 
 import pytest
@@ -5,13 +7,9 @@ import pytest
 from bank_app import database
 
 
-@pytest.fixture(autouse=True)
-def clear_database_settings(monkeypatch):
-    for key in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"):
-        monkeypatch.delenv(key, raising=False)
-
-
-def test_local_defaults_work_without_configuration():
+@patch.dict(os.environ, {}, clear=True)
+def test_committed_settings_work_in_a_clean_shell():
+    reload(database)
     with patch.object(database.pymssql, "connect") as connect:
         database.get_connection()
         connect.assert_called_once_with(
@@ -20,21 +18,13 @@ def test_local_defaults_work_without_configuration():
         )
 
 
-def test_other_servers_require_their_own_password(monkeypatch):
-    monkeypatch.setenv("DB_USER", "reader")
-    monkeypatch.setenv("DB_HOST", "test-server")
-    with patch.object(database.pymssql, "connect") as connect:
-        with pytest.raises(ValueError, match="DB_PASSWORD"):
-            database.get_connection()
-        connect.assert_not_called()
-
-
 def test_shell_settings_override_local_defaults(monkeypatch):
     monkeypatch.setenv("DB_HOST", "test-server")
     monkeypatch.setenv("DB_PORT", "1434")
     monkeypatch.setenv("DB_NAME", "test")
     monkeypatch.setenv("DB_USER", "reader")
     monkeypatch.setenv("DB_PASSWORD", "example${DB_HOST}")
+    reload(database)
 
     with patch.object(database.pymssql, "connect") as connect:
         database.get_connection()
@@ -44,14 +34,8 @@ def test_shell_settings_override_local_defaults(monkeypatch):
         )
 
 
-def test_other_servers_do_not_default_to_admin(monkeypatch):
-    monkeypatch.setenv("DB_HOST", "test-server")
-    monkeypatch.setenv("DB_PASSWORD", "test-password")
-    with pytest.raises(ValueError, match="DB_USER"):
-        database.get_connection()
-
-
-def test_custom_local_login_requires_its_own_password(monkeypatch):
-    monkeypatch.setenv("DB_USER", "reader")
-    with pytest.raises(ValueError, match="DB_PASSWORD"):
+@pytest.mark.parametrize("key", ["DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"])
+def test_connection_has_no_fallback_for_missing_settings(monkeypatch, key):
+    monkeypatch.delenv(key)
+    with pytest.raises(KeyError, match=key):
         database.get_connection()
