@@ -240,3 +240,11 @@ Both return HTTP 400. The first explains the allowed ID range under
 A valid ID with no matching bank returns 404. Blank fields return 400
 with a message under each affected field. Sending a POST or PUT with
 a non-JSON content type returns 415.
+
+## Browse saved banks
+
+With Flask and SQL Server running, open http://127.0.0.1:5000/banks.
+If the directory is empty, follow [Create a bank](#create-a-bank) and
+refresh. Select a bank name to see its ID and location, then select
+**Bank directory** to go back. Bootstrap styling loads from jsDelivr
+and requires internet access.

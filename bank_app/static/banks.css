@@ -1,0 +1,110 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 75% 0, #222048, transparent 55%), #090e1b;
+  color: #eff4ff;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.waves {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(60%, 820px);
+  pointer-events: none;
+}
+
+main.container {
+  position: relative;
+  width: 90%;
+  max-width: 960px;
+  margin: auto;
+  padding-inline: 0;
+}
+
+h1 {
+  margin: 2rem 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 650;
+  letter-spacing: -.05em;
+}
+
+.badge {
+  background: #102837;
+  color: #79eee6;
+  border: 1px solid #25505c;
+  font: 500 .85rem monospace;
+  letter-spacing: normal;
+  vertical-align: middle;
+}
+
+.panel {
+  background: #11192cee;
+  border: 1px solid #303e59;
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 60px #0003;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #c3cee2;
+  --bs-table-hover-bg: #263454;
+  --bs-table-border-color: #27324a;
+}
+
+.table > :not(caption) > * > * { padding: 1.5rem clamp(.5rem, 3vw, 2rem); }
+.table thead th {
+  background: #1a243b;
+  color: #acbbd7;
+  font: 600 .78rem monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+thead th:first-child { width: 15%; }
+thead th:last-child { width: 36%; }
+tbody tr:last-child > * { border: 0; }
+tbody tr { position: relative; }
+tbody td:first-child { color: #99adcc; font-family: monospace; }
+tbody td:first-child::before { content: "#"; }
+a { color: #80e6ff; text-underline-offset: .25em; }
+th a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #f2f5ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+th svg { color: #78e5fa; flex-shrink: 0; }
+th a::after {
+  content: "→";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3%;
+  color: #96afff;
+  font-size: 1.25rem;
+}
+th a:hover, th a:focus-visible { color: #80e6ff; }
+dt { color: #a7b9da; }
+
+@media (max-width: 640px) {
+  .waves { width: 75%; top: -1rem; opacity: .5; }
+  .table { font-size: .9rem; }
+  th svg, th a::after { display: none; }
+  th a { color: #80e6ff; text-decoration: underline; }
+  thead th:last-child { width: 39%; }
+  .badge { font-size: .72rem; }
+}

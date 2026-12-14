@@ -2,7 +2,7 @@
 
 from http import HTTPStatus
 
-from flask import Flask
+from flask import Flask, render_template
 
 from bank_app import database
 from bank_app.schemas import BankResponse
@@ -77,3 +77,22 @@ def delete_bank(raw_id: str):
         return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
 
     return "", HTTPStatus.NO_CONTENT
+
+
+@app.get("/banks")
+def banks_page():
+    banks = database.get_all_banks()
+    return render_template("banks.html", banks=banks)
+
+
+@app.get("/banks/<raw_id>")
+def bank_page(raw_id: str):
+    bank_id, error = parse_bank_id(raw_id)
+    if error:
+        return render_template("bank.html", bank=None), HTTPStatus.BAD_REQUEST
+
+    bank = database.get_bank(bank_id=bank_id)
+    if bank is None:
+        return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
+
+    return render_template("bank.html", bank=bank)

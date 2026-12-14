@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ bank.name if bank else "Bank not found" }}{% endblock %}
+{% block content %}
+  <a href="{{ url_for('banks_page') }}">← Bank directory</a>
+  {% if bank %}
+    <h1 class="mt-4">{{ bank.name }}</h1>
+    <dl class="panel p-4">
+      <dt>Bank ID</dt>
+      <dd>{{ bank.id }}</dd>
+      <dt>Location</dt>
+      <dd class="mb-0">{{ bank.location }}</dd>
+    </dl>
+  {% else %}
+    <h1 class="mt-4">Bank not found</h1>
+    <p>Check the link or return to the directory to see available banks.</p>
+  {% endif %}
+{% endblock %}
