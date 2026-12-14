@@ -21,7 +21,7 @@ services:
       retries: 20
 
   init:
-    # Only the one-shot SQL client needs to read owner-only bind mounts.
+    # Only the one-shot SQL client needs to read the owner-only schema file.
     user: "0:0"
     image: mcr.microsoft.com/mssql/server:2022-latest
     depends_on:
@@ -31,9 +31,8 @@ services:
       SQLCMDPASSWORD: "LocalSql!2026Demo"
     volumes:
       - ./bank_app/schema.sql:/schema.sql:ro
-      - ./bank_app/local_setup.sql:/local_setup.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/local_setup.sql"]
+    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/schema.sql"]
 
 volumes:
   local_sql_data:

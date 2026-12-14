@@ -54,14 +54,15 @@ SQL Server 2022 Developer container accepts
 docker compose run --rm init
 ```
 
-This starts SQL Server, creates the database and table, and grants the
-application login access. Wait for the command to finish. SQL Server
+This starts SQL Server and runs [schema.sql](bank_app/schema.sql) to
+create the database and table. Wait for the command to finish. SQL Server
 stays running. You can repeat this command without losing saved banks.
 No credentials file, SQL editor or manual login creation is needed.
 
-**Local development only.** The passwords in the repository are public.
+**Local development only.** Flask uses the built-in `sa` login with a
+public development password and full control of this SQL Server instance.
 Use sample data on a trusted machine. The database port is bound to
-`127.0.0.1`. Never reuse these passwords on a shared or deployed server.
+`127.0.0.1`. Never reuse this password on a shared or deployed server.
 
 If switching from the previous setup, stop the old Flask process and run
 `docker compose down` before starting. Use a fresh terminal to avoid old
@@ -162,11 +163,10 @@ variables. They override the local defaults.
 Skip step 2. Run [schema.sql](bank_app/schema.sql) in SQL Server Management
 Studio with permission to create the database and table. Use your own SQL
 login with SELECT, INSERT, UPDATE and DELETE access to `bank_management.dbo.banks`.
-The [local setup script](bank_app/local_setup.sql) is for Docker only.
 
 Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` in the
 shell that starts Flask, then continue with step 3. Use your server's
-credentials. The app requires an explicit password for hosts other than
+credentials. The app requires an explicit username and password for hosts other than
 `127.0.0.1`.
 
 ## API examples
@@ -175,7 +175,7 @@ The following examples are optional. Use Bash for the curl commands.
 
 ## Create a bank
 
-With SQL Server initialized, the app login configured and Flask running,
+With SQL Server initialized and Flask running,
 open a second terminal, activate the virtual environment and start
 `python`. Paste this example into the Python prompt.
 

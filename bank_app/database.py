@@ -8,9 +8,14 @@ import pymssql
 def get_connection():
     """Use local Docker defaults unless the shell specifies another server."""
     host = os.getenv("DB_HOST", "127.0.0.1")
+    user = os.getenv("DB_USER")
     password = os.getenv("DB_PASSWORD")
-    if password is None and host == "127.0.0.1":
-        password = "LocalBank!2026Demo"
+    if host == "127.0.0.1" and user is None:
+        user = "sa"
+        if password is None:
+            password = "LocalSql!2026Demo"
+    if not user:
+        raise ValueError("Set DB_USER for your SQL Server login.")
     if not password:
         raise ValueError("Set DB_PASSWORD for your SQL Server login.")
 
@@ -18,7 +23,7 @@ def get_connection():
         server=host,
         port=os.getenv("DB_PORT", "1433"),
         database=os.getenv("DB_NAME", "bank_management"),
-        user=os.getenv("DB_USER", "bank_app"),
+        user=user,
         password=password,
         login_timeout=5,
     )

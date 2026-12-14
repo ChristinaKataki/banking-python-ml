@@ -16,11 +16,12 @@ def test_local_defaults_work_without_configuration():
         database.get_connection()
         connect.assert_called_once_with(
             server="127.0.0.1", port="1433", database="bank_management",
-            user="bank_app", password="LocalBank!2026Demo", login_timeout=5,
+            user="sa", password="LocalSql!2026Demo", login_timeout=5,
         )
 
 
 def test_other_servers_require_their_own_password(monkeypatch):
+    monkeypatch.setenv("DB_USER", "reader")
     monkeypatch.setenv("DB_HOST", "test-server")
     with patch.object(database.pymssql, "connect") as connect:
         with pytest.raises(ValueError, match="DB_PASSWORD"):
@@ -41,3 +42,16 @@ def test_shell_settings_override_local_defaults(monkeypatch):
             server="test-server", port="1434", database="test",
             user="reader", password="example${DB_HOST}", login_timeout=5,
         )
+
+
+def test_other_servers_do_not_default_to_admin(monkeypatch):
+    monkeypatch.setenv("DB_HOST", "test-server")
+    monkeypatch.setenv("DB_PASSWORD", "test-password")
+    with pytest.raises(ValueError, match="DB_USER"):
+        database.get_connection()
+
+
+def test_custom_local_login_requires_its_own_password(monkeypatch):
+    monkeypatch.setenv("DB_USER", "reader")
+    with pytest.raises(ValueError, match="DB_PASSWORD"):
+        database.get_connection()

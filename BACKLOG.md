@@ -63,4 +63,4 @@ Write a pytest test with each route. Follow one bank through the four operations
 ## Optional follow-ups
 
 - [ ] **VAL-031 — Track bank creation and modification times.** Store `created_at` and `updated_at` as SQL Server `DATETIMEOFFSET(3)` values. Verify both use the UTC offset (`+00:00`) after inserts and edits. Verify that inserting a bank sets both and editing it refreshes only `updated_at`.
-- [x] **VAL-032 — Simplify local SQL Server setup.** Docker provisions the app login automatically. See the [setup trade-offs](ARCHITECTURE.md#local-sql-server-setup).
+- [x] **VAL-032 — Simplify local SQL Server setup.** Use the built-in local SQL Server login. See the [setup trade-offs](ARCHITECTURE.md#local-sql-server-setup).
