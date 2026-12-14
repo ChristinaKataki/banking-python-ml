@@ -1,5 +1,7 @@
 """Flask entry point for the bank management app."""
 
+from http import HTTPStatus
+
 from flask import Flask, request
 
 from bank_app import database
@@ -17,15 +19,15 @@ def health():
 @app.post("/api/banks")
 def create_bank():
     if not request.is_json:
-        return {"error": "Use Content-Type application/json."}, 415
+        return {"error": "Use Content-Type application/json."}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE
 
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return {"error": "Expected a JSON object."}, 400
+        return {"error": "Expected a JSON object."}, HTTPStatus.BAD_REQUEST
 
     error = validate_bank(data)
     if error:
-        return {"error": error}, 400
+        return {"error": error}, HTTPStatus.BAD_REQUEST
 
     bank = database.create_bank(data["name"].strip(), data["location"].strip())
-    return bank, 201
+    return bank, HTTPStatus.CREATED
