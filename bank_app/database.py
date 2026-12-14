@@ -78,6 +78,18 @@ def update_bank(*, bank_id: int, name: str, location: str) -> dict | None:
         return bank
 
 
+def delete_bank(*, bank_id: int) -> bool:
+    """Return whether SQL Server removed the requested bank."""
+    with get_connection() as db, db.cursor(as_dict=True) as cursor:
+        cursor.execute(
+            "DELETE FROM dbo.banks OUTPUT DELETED.id WHERE id = %s",
+            (bank_id,),
+        )
+        deleted = cursor.fetchone() is not None
+        db.commit()
+        return deleted
+
+
 if __name__ == "__main__":
     # Check that the configured login can read the initialized table.
     with get_connection() as db, db.cursor() as cursor:

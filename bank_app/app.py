@@ -74,3 +74,12 @@ def update_bank(bank_id: int):
         return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
 
     return BankResponse.model_validate(updated).model_dump()
+
+
+@app.delete("/api/banks/<int:bank_id>")
+def delete_bank(bank_id: int):
+    deleted = database.delete_bank(bank_id=bank_id)
+    if not deleted:
+        return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
+
+    return "", HTTPStatus.NO_CONTENT
