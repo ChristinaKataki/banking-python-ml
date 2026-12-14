@@ -8,7 +8,7 @@ We'll add files as the [tickets](BACKLOG.md) need them.
 ```text
 bank_app/
 ├── app.py             Flask entry point, page and API routes
-├── validation.py      Shared checks for bank names and locations
+├── schemas.py         Pydantic input validation and response fields
 ├── database.py        SQL Server connections and bank queries
 ├── schema.sql         Database and table setup
 ├── templates/         Jinja HTML pages and forms, styled with Bootstrap
@@ -45,7 +45,7 @@ without making an extra HTTP request inside Flask.
 
 - **HTTP and input.** Start in `app.py` so both routes are easy to find.
   For writes, extract fields from the form or JSON and pass them to the
-  same validation function. Each route formats errors for its own caller.
+  same `BankInput` model. Each route formats errors for its own caller.
 - **Storage.** Keep SQL in `database.py`. With one table, each operation
   maps naturally to a short query. Pass input values separately as query
   parameters so the driver handles them as data.

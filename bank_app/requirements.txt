@@ -3,3 +3,4 @@ pymssql==2.4.7
 requests==2.34.2
 pytest==9.2.0
 python-dotenv==1.2.1
+pydantic==2.14.4

@@ -167,3 +167,18 @@ SQL Server assigns the ID, so repeating the request creates a second row.
 Both fields must be non-empty strings after trimming. Invalid JSON or
 invalid fields return HTTP 400. Use `Content-Type: application/json`
 to avoid HTTP 415. Requests sets this header when you use `json=`.
+
+Send only `name` and `location`. The API rejects extra fields, including
+`id`. A blank name and a numeric location return both errors in one response.
+
+```json
+{
+  "errors": {
+    "name": "String should have at least 1 character",
+    "location": "Input should be a valid string"
+  }
+}
+```
+
+For malformed JSON, a non-object body or an unsupported content type,
+look for the message under `errors.body`.

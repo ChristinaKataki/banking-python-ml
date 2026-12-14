@@ -3,9 +3,10 @@
 from http import HTTPStatus
 
 from flask import Flask, request
+from pydantic import ValidationError
 
 from bank_app import database
-from bank_app.validation import validate_bank
+from bank_app.schemas import BankInput, BankResponse, format_validation_errors
 
 app = Flask(__name__)
 
@@ -19,15 +20,18 @@ def health():
 @app.post("/api/banks")
 def create_bank():
     if not request.is_json:
-        return {"error": "Use Content-Type application/json."}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE
+        message = "Use Content-Type application/json."
+        return {"errors": {"body": message}}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE
 
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return {"error": "Expected a JSON object."}, HTTPStatus.BAD_REQUEST
+        return {"errors": {"body": "Expected a JSON object."}}, HTTPStatus.BAD_REQUEST
 
-    error = validate_bank(data)
-    if error:
-        return {"error": error}, HTTPStatus.BAD_REQUEST
+    try:
+        bank = BankInput.model_validate(data)
+    except ValidationError as error:
+        return {"errors": format_validation_errors(error)}, HTTPStatus.BAD_REQUEST
 
-    bank = database.create_bank(data["name"].strip(), data["location"].strip())
-    return bank, HTTPStatus.CREATED
+    saved = database.create_bank(bank.name, bank.location)
+    response = BankResponse.model_validate(saved)
+    return response.model_dump(), HTTPStatus.CREATED
