@@ -99,35 +99,41 @@ def bank_page(raw_id: str):
 
 
 @app.route("/banks/new", methods=["GET", "POST"])
+def add_bank():
+    if request.method == "GET":
+        return render_template("bank_form.html", bank_id=None, values={}, errors={})
+
+    values = request.form.to_dict()
+    bank, errors = validate_bank(values)
+    if errors:
+        page = render_template("bank_form.html", bank_id=None, values=values, errors=errors)
+        return page, HTTPStatus.BAD_REQUEST
+
+    saved = database.create_bank(name=bank.name, location=bank.location)
+    return redirect(url_for("bank_page", raw_id=saved["id"]), code=HTTPStatus.SEE_OTHER)
+
+
 @app.route("/banks/<raw_id>/edit", methods=["GET", "POST"])
-def bank_form(raw_id: str | None = None):
-    bank_id = None
-    if raw_id is not None:
-        bank_id, error = parse_bank_id(raw_id)
-        if error:
-            return render_template("bank.html", bank=None), HTTPStatus.BAD_REQUEST
+def edit_bank(raw_id: str):
+    bank_id, error = parse_bank_id(raw_id)
+    if error:
+        return render_template("bank.html", bank=None), HTTPStatus.BAD_REQUEST
 
     if request.method == "GET":
-        values = {}
-        if bank_id is not None:
-            values = database.get_bank(bank_id=bank_id)
-            if values is None:
-                return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
+        values = database.get_bank(bank_id=bank_id)
+        if values is None:
+            return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
 
         return render_template("bank_form.html", bank_id=bank_id, values=values, errors={})
 
-    # Keep the original text so a failed submission never clears the form.
     values = request.form.to_dict()
     bank, errors = validate_bank(values)
     if errors:
         page = render_template("bank_form.html", bank_id=bank_id, values=values, errors=errors)
         return page, HTTPStatus.BAD_REQUEST
 
-    if bank_id is None:
-        saved = database.create_bank(name=bank.name, location=bank.location)
-    else:
-        saved = database.update_bank(bank_id=bank_id, name=bank.name, location=bank.location)
-        if saved is None:
-            return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
+    saved = database.update_bank(bank_id=bank_id, name=bank.name, location=bank.location)
+    if saved is None:
+        return render_template("bank.html", bank=None), HTTPStatus.NOT_FOUND
 
-    return redirect(url_for("bank_page", raw_id=saved["id"]), code=HTTPStatus.SEE_OTHER)
+    return redirect(url_for("bank_page", raw_id=bank_id), code=HTTPStatus.SEE_OTHER)

@@ -165,6 +165,11 @@ can have the same name. The detail page links to the edit form.
 
 ## Adding and editing banks
 
+Separate Flask functions keep each workflow easy to follow. Only
+`edit_bank` needs to validate an ID and handle a missing record.
+Each function handles GET and POST together so the code that displays
+a form sits beside the code that processes it.
+
 Both pages use `bank_form.html` because they collect the same fields.
 GET opens an empty form at `/banks/new` or loads the current bank at
 `/banks/<id>/edit`. POST submits to the same URL. The URL determines

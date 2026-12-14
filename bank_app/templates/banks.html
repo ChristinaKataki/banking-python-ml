@@ -2,7 +2,7 @@
 {% block content %}
   <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 mt-4 gap-3">
     <h1 class="m-0">Bank directory <span class="badge rounded-pill">{{ banks|length }} saved</span></h1>
-    <a class="btn btn-info" href="{{ url_for('bank_form') }}">+ Add bank</a>
+    <a class="btn btn-info" href="{{ url_for('add_bank') }}">+ Add bank</a>
   </div>
   <div class="panel">
     {% if banks %}
