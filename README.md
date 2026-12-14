@@ -139,3 +139,31 @@ python -m bank_app.database
 
 An empty table prints `Connected. Bank count: 0`. The command only reads
 the table. The `with` block closes the connection even if the query fails.
+
+## Create a bank
+
+With SQL Server initialized, the app login configured and Flask running,
+open a second terminal, activate the virtual environment and start
+`python`. Paste this example into the Python prompt.
+
+```python
+import requests
+
+response = requests.post(
+    "http://127.0.0.1:5000/api/banks",
+    json={"name": "Example Bank", "location": "Athens"},
+    timeout=10,
+)
+print(response.status_code, response.json())
+```
+
+A successful `POST /api/banks` returns HTTP 201 and the saved bank.
+SQL Server assigns the ID, so repeating the request creates a second row.
+
+```json
+{"id": 1, "name": "Example Bank", "location": "Athens"}
+```
+
+Both fields must be non-empty strings after trimming. Invalid JSON or
+invalid fields return HTTP 400. Use `Content-Type: application/json`
+to avoid HTTP 415. Requests sets this header when you use `json=`.
