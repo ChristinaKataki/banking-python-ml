@@ -2,7 +2,7 @@
 {% block content %}
   <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 mt-4 gap-3">
     <h1 class="m-0">Bank directory <span class="badge rounded-pill">{{ banks|length }} saved</span></h1>
-    <a class="btn btn-info" href="{{ url_for('add_bank') }}">+ Add bank</a>
+    <a class="btn btn-info" href="{{ url_for('web.add_bank') }}">+ Add bank</a>
   </div>
   <div class="panel">
     {% if banks %}
@@ -19,7 +19,7 @@
             <tr>
               <td>{{ bank.id }}</td>
               <th scope="row">
-                <a href="{{ url_for('bank_page', raw_id=bank.id) }}">
+                <a href="{{ url_for('web.bank_page', raw_id=bank.id) }}">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2 8l10-5 10 5v1H2zM5 11v7m5-7v7m4-7v7m5-7v7M2 21h20"/>
                   </svg>

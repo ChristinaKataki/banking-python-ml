@@ -7,7 +7,9 @@ We'll add files as the [tickets](BACKLOG.md) need them.
 
 ```text
 bank_app/
-├── app.py             Flask entry point, page and API routes
+├── app.py             Flask entry point, Blueprint registration and health check
+├── api.py             JSON endpoints under /api
+├── web.py             HTML pages and forms
 ├── validation.py      URL and JSON parsing, API validation errors
 ├── schemas.py         Pydantic input validation and response fields
 ├── database.py        SQL Server connections and bank queries
@@ -19,12 +21,23 @@ bank_app/
 machine_learning/      Loan data preparation, model comparison and report
 ```
 
+## Why two Flask Blueprints?
+
+With both forms and JSON endpoints in place, the same operation can
+return HTML or JSON. Grouping routes by response type keeps each flow
+easy to follow. A Blueprint groups routes for registration on the same
+Flask application. Both groups share validation and database functions.
+
+The API Blueprint adds the `/api` prefix once. In templates and redirects,
+`url_for("web.bank_page", raw_id=7)` uses the Blueprint name and function
+name to build `/banks/7`. The app owns `/health` and static files.
+
 ## Follow a request to list banks
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant F as Flask (app.py)
+    participant F as Flask (web.py)
     participant D as database.py
     participant S as SQL Server
     B->>F: GET /banks
@@ -51,7 +64,7 @@ keep the public fields consistent with the creation response.
 
 ## Where decisions belong
 
-- **HTTP and input.** Start in `app.py` so both routes are easy to find.
+- **HTTP and input.** Find JSON handlers in `api.py` and HTML handlers in `web.py`.
   For writes, extract fields from the form or JSON and pass them to the
   same `BankInput` model. Each route formats errors for its own caller.
 - **Storage.** Keep SQL in `database.py`. With one table, each operation

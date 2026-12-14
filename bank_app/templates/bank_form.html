@@ -2,7 +2,7 @@
 {% set title = "Edit bank" if bank_id else "Add bank" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-  <a href="{{ url_for('banks_page') }}">← Bank directory</a>
+  <a href="{{ url_for('web.banks_page') }}">← Bank directory</a>
   <h1>{{ title }} {% if bank_id %}<span class="badge rounded-pill">#{{ bank_id }}</span>{% endif %}</h1>
   <form method="post" class="panel p-4" novalidate>
     {% if errors %}
@@ -20,6 +20,6 @@
       </div>
     {% endfor %}
     <button class="btn btn-info me-3" type="submit">{{ "Save changes" if bank_id else "Add bank" }}</button>
-    <a href="{{ url_for('bank_page', raw_id=bank_id) if bank_id else url_for('banks_page') }}">Cancel</a>
+    <a href="{{ url_for('web.bank_page', raw_id=bank_id) if bank_id else url_for('web.banks_page') }}">Cancel</a>
   </form>
 {% endblock %}
