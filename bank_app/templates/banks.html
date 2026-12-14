@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Bank directory <span class="badge rounded-pill">{{ banks|length }}</span></h1>
+  <div class="panel">
+    {% if banks %}
+      <table class="table table-hover align-middle mb-0" aria-label="Saved banks">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Bank name</th>
+            <th scope="col">Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bank in banks %}
+            <tr>
+              <td>{{ bank.id }}</td>
+              <th scope="row">
+                <a href="{{ url_for('bank_page', raw_id=bank.id) }}">{{ bank.name }}</a>
+              </th>
+              <td>{{ bank.location }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="text-center p-5">
+        <h2 class="h4">No banks yet</h2>
+        <p class="text-secondary mb-0">Create a bank through the API, then refresh this page to see it here.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

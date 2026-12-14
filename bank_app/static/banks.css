@@ -1,0 +1,22 @@
+body {
+  margin: 0;
+  background: #f4f7fa;
+  color: #152e44;
+  font-family: system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.container { max-width: 960px; margin: auto; padding-inline: 5%; box-sizing: content-box; width: auto; }
+header { background: #102b40; padding: 1.1rem 0; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: white; font-size: 1.35rem; text-decoration: none; }
+h1, .brand { font-weight: 700; letter-spacing: -.035em; }
+h1 { margin-bottom: 1.5rem; }
+.badge { background: #d3f4ea; color: #096554; font-size: 1rem; vertical-align: middle; letter-spacing: normal; }
+.panel { background: white; border: 1px solid #dce5eb; border-radius: 1rem; overflow: hidden; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.table > :not(caption) > * > * { padding: 1.2rem clamp(.5rem, 2vw, 1.5rem); color: #354e63; }
+.table thead th { background: #e9eff4; font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; }
+thead th:first-child { width: 18%; }
+tbody tr:last-child > * { border: 0; }
+a { color: #006c60; font-weight: 600; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }

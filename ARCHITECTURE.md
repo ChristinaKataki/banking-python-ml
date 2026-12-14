@@ -155,3 +155,11 @@ directly. We check for ASCII digits first because Pydantic accepts
 strings like `1.0` as integers. The adapter then converts the text and
 checks the SQL Server range. JSON bodies still use the `BankInput` model
 because they have multiple named fields.
+
+## Browser pages
+
+Flask renders `banks.html` for the directory and `bank.html` for a single
+bank. Both extend `base.html` for the shared header and styles. Jinja
+escapes saved text by default. Links use the bank ID because two banks
+can have the same name. The read-only page gives each directory link a
+destination before VAL-014 adds deletion controls.
