@@ -24,7 +24,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 - [x] **VAL-008 — Read.** List all banks, handle an empty list and retrieve one bank by ID with its name and location.
 - [x] **VAL-009 — Update.** Edit a bank and read it back to confirm its ID stayed the same.
 - [x] **VAL-010 — Delete.** Remove one bank and verify the others remain available.
-- [ ] **VAL-011 — Handle errors.** Test blank fields, malformed requests and unknown IDs. Return clear errors without changing stored data.
+- [x] **VAL-011 — Handle errors.** Test blank fields, malformed requests and unknown IDs. Return clear errors without changing stored data.
 
 ## Bank app · Browser and Python client
 
