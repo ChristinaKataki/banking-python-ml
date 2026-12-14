@@ -30,3 +30,64 @@ python -m pytest -q bank_app/tests
 
 The setup tests check that the SQL Server driver loads and that Flask can
 read JSON prepared by Requests. They run without a database or web server.
+
+## Start SQL Server for development
+
+Use Docker Compose v2 with Linux containers on an x86-64 host. Allow at
+least 2 GB of memory for SQL Server and keep local port 1433 free.
+The Compose file starts SQL Server 2022 Developer Edition for development
+and testing. Starting it accepts [Microsoft's license terms](https://aka.ms/useterms).
+
+1. Copy [.env.example](.env.example) to `.env` in the repository root.
+2. Set `MSSQL_SA_PASSWORD` in `.env` to a unique password. Use at least
+   12 characters with uppercase and lowercase letters, digits and symbols.
+   Single-quote the value to keep characters like `$` literal. Keep this
+   administrator password local. Git ignores `.env`.
+3. From the repository root, run the following commands.
+
+```sh
+docker compose up -d
+docker compose ps -a
+```
+
+Wait for `sqlserver` to show **healthy** and `init` to show **Exited (0)**.
+The initializer waits for a successful SQL query, then runs
+[bank_app/schema.sql](bank_app/schema.sql) once and exits. Check
+`docker compose logs init sqlserver` if startup fails.
+
+On Linux, if the initializer reports access denied opening `/schema.sql`
+(error `0x80070005`), the checkout may restrict reads to the file owner.
+The container runs as a separate user. Run `chmod a+r bank_app/schema.sql`
+and retry `docker compose up -d`. Keep `.env` private.
+
+Connect to `127.0.0.1,1433` and select `bank_management`. The local setup
+uses `sqlcmd -C` to trust the development server's self-signed certificate.
+To rerun initialization while the server is healthy, use
+`docker compose run --rm init`. The script creates missing objects and leaves
+existing tables and rows alone. It does not migrate older schemas.
+
+Run `docker compose down` to stop the services. The named volume retains
+the data and the original administrator password. Editing `.env` alone
+won't change that password.
+
+### Using an existing SQL Server
+
+Open `bank_app/schema.sql` in SQL Server Management Studio and execute the
+whole file, or run `sqlcmd -S SERVER -U LOGIN -b -i bank_app/schema.sql`
+with your own server and login. Use an account with permission to create
+the database if missing and create tables in it. The script uses `GO` to
+separate batches.
+
+### Check that setup preserves rows
+
+On a disposable development instance, run the following query after setup.
+Record the returned ID. Run setup again, then repeat just the SELECT.
+The same row and ID should still be present exactly once.
+
+```sql
+INSERT INTO bank_management.dbo.banks (name, location)
+VALUES (N'Setup test', N'Αθήνα');
+
+SELECT id, name, location FROM bank_management.dbo.banks
+WHERE name = N'Setup test';
+```

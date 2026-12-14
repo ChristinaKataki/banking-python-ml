@@ -12,7 +12,7 @@ verify. Check it off in the PR that delivers it.
 ## Bank app · Database
 
 - [x] **VAL-003 — Design the banks table.** Choose types and constraints for the primary key `id`, `name` and `location`. Explain which values are required.
-- [ ] **VAL-004 — Initialize SQL Server.** Provide a script that creates the database and table. Verify a second run preserves existing rows.
+- [x] **VAL-004 — Initialize SQL Server.** Provide a script that creates the database and table. Verify a second run preserves existing rows.
 - [ ] **VAL-005 — Connect from Python.** Read connection settings outside source control, run a test query and close the connection.
 
 ## Bank app · Flask and REST API
