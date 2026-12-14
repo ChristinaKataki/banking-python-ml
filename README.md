@@ -264,3 +264,23 @@ one and select **Delete bank**. Check the ID and location, then select
 Repeat and confirm with the red **Delete bank** button. This permanently
 deletes the selected record. Refresh the directory and verify that the
 other bank is still there.
+
+## Run the Python API client
+
+Start SQL Server and Flask locally using the steps above. In a second
+terminal, activate the same virtual environment and run this command
+from the repository root.
+
+```bash
+python bank_app/api_client.py
+```
+
+The client sends six HTTP requests to `http://127.0.0.1:5000/api/banks`.
+It creates a test bank, reads it, updates it, reads it again, deletes
+it and checks that the deleted ID returns 404. That final 404 is expected.
+A successful run ends with `All CRUD checks passed.`
+
+The client writes real data to the local development database. It targets
+only the ID returned by creation. If the server stops during the run,
+the script exits with an error and a test row may remain. Check the ID
+in the printed URL before removing any leftover test record.
