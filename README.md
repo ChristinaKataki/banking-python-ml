@@ -193,3 +193,19 @@ in a browser. To retrieve one bank, append its ID from the creation response.
 | `GET /api/banks` | 200 | All banks in ascending ID order, or `[]` when empty |
 | `GET /api/banks/1` | 200 | The bank with ID 1, including its name and location |
 | `GET /api/banks/1` when ID 1 is missing | 404 | `{"errors":{"id":"Bank not found."}}` |
+
+## Update a bank
+
+Replace `1` with the ID returned when you created the bank. Send both
+fields, even if you only want to change one. Keep the ID in the URL.
+
+```bash
+curl -i -X PUT http://127.0.0.1:5000/api/banks/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"City Bank","location":"Athens"}'
+curl http://127.0.0.1:5000/api/banks/1
+```
+
+The PUT returns HTTP 200 and the updated bank. Check that the GET returns
+the same ID and both new values. A missing bank returns 404. The same
+validation rules and errors apply as for creation.
