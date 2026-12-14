@@ -5,31 +5,39 @@ import pytest
 from bank_app import database
 
 
-@pytest.fixture
-def local_settings(tmp_path, monkeypatch):
-    path = tmp_path / ".env"
-    monkeypatch.setattr(database, "ENV_FILE", path)
+@pytest.fixture(autouse=True)
+def clear_database_settings(monkeypatch):
     for key in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"):
         monkeypatch.delenv(key, raising=False)
-    path.write_text("DB_HOST=localhost\nDB_PORT=1433\nDB_NAME=test\nDB_USER=reader\n")
-    return path
 
 
-def test_missing_password_stops_before_login(local_settings):
+def test_local_defaults_work_without_configuration():
+    with patch.object(database.pymssql, "connect") as connect:
+        database.get_connection()
+        connect.assert_called_once_with(
+            server="127.0.0.1", port="1433", database="bank_management",
+            user="bank_app", password="LocalBank!2026Demo", login_timeout=5,
+        )
+
+
+def test_other_servers_require_their_own_password(monkeypatch):
+    monkeypatch.setenv("DB_HOST", "test-server")
     with patch.object(database.pymssql, "connect") as connect:
         with pytest.raises(ValueError, match="DB_PASSWORD"):
             database.get_connection()
         connect.assert_not_called()
 
 
-def test_environment_overrides_file_and_password_stays_literal(local_settings, monkeypatch):
-    with local_settings.open("a") as file:
-        file.write("DB_PASSWORD='example${DB_HOST}'\n")
+def test_shell_settings_override_local_defaults(monkeypatch):
     monkeypatch.setenv("DB_HOST", "test-server")
+    monkeypatch.setenv("DB_PORT", "1434")
+    monkeypatch.setenv("DB_NAME", "test")
+    monkeypatch.setenv("DB_USER", "reader")
+    monkeypatch.setenv("DB_PASSWORD", "example${DB_HOST}")
 
     with patch.object(database.pymssql, "connect") as connect:
         database.get_connection()
         connect.assert_called_once_with(
-            server="test-server", port="1433", database="test",
+            server="test-server", port="1434", database="test",
             user="reader", password="example${DB_HOST}", login_timeout=5,
         )

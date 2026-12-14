@@ -222,3 +222,20 @@ Names can repeat, so the demo uses the ID from the validated creation
 response. Once it has that ID, a `finally` block attempts deletion even
 if a read or update fails. If creation returns an unexpected response,
 the client stops because it cannot reliably identify its test bank.
+
+## Local SQL Server setup
+
+`docker compose run --rm init` runs sqlcmd once. It reads the shared
+schema and then creates the local login in `local_setup.sql`. The two
+SQL files are mounted read-only. Only the short-lived client runs as
+container root to read files from restrictive Linux checkouts.
+
+Creating the login manually required a SQL editor or shell session.
+Using `sa` in Flask would give every connection administrator rights.
+Provisioning `bank_app` automatically keeps the same one-command setup
+and grants only the four CRUD permissions on the banks table.
+
+Fixed passwords avoid generating and sharing secrets between Docker and
+Python during local setup. Anyone who can reach this instance knows
+the administrator password, so use only disposable data on a trusted
+machine. For other servers supply credentials through the shell.

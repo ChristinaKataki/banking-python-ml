@@ -1,29 +1,25 @@
 """SQL Server connections for the bank app."""
 
 import os
-from pathlib import Path
 
 import pymssql
-from dotenv import dotenv_values
-
-
-ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
 
 def get_connection():
-    """Open a connection. Use 'with get_connection() as db' to close it on exit."""
-    # Keep passwords literal and allow the shell to override local settings.
-    settings = {**dotenv_values(ENV_FILE, interpolate=False), **os.environ}
-    for key in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"):
-        if not settings.get(key):
-            raise ValueError(f"Set {key} in .env or the environment.")
+    """Use local Docker defaults unless the shell specifies another server."""
+    host = os.getenv("DB_HOST", "127.0.0.1")
+    password = os.getenv("DB_PASSWORD")
+    if password is None and host == "127.0.0.1":
+        password = "LocalBank!2026Demo"
+    if not password:
+        raise ValueError("Set DB_PASSWORD for your SQL Server login.")
 
     return pymssql.connect(
-        server=settings["DB_HOST"],
-        port=settings["DB_PORT"],
-        database=settings["DB_NAME"],
-        user=settings["DB_USER"],
-        password=settings["DB_PASSWORD"],
+        server=host,
+        port=os.getenv("DB_PORT", "1433"),
+        database=os.getenv("DB_NAME", "bank_management"),
+        user=os.getenv("DB_USER", "bank_app"),
+        password=password,
         login_timeout=5,
     )
 

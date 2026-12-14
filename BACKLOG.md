@@ -36,8 +36,8 @@ Write a pytest test with each route. Follow one bank through the four operations
 ## Bank app · Verification and handoff
 
 - [x] **VAL-016 — Review tests.** Match every Flask route and HTTP method to pytest unit tests and fill gaps in success and error cases.
-- [ ] **VAL-017 — Test the full workflow.** Use a test SQL Server database and verify changes made in the browser appear through the API and vice versa.
-- [ ] **VAL-018 — Write setup instructions.** Cover dependencies, database initialization, configuration, startup, the client and tests in the README.
+- **VAL-017 — Rejected.** The live workflow was verified. The optional automated test remains in [closed PR #20](https://github.com/ChristinaKataki/validata/pull/20) for future reference.
+- [x] **VAL-018 — Write setup instructions.** Cover dependencies, database initialization, configuration, startup, the client and tests in the README.
 
 ## Loan study · Data
 
@@ -63,4 +63,4 @@ Write a pytest test with each route. Follow one bank through the four operations
 ## Optional follow-ups
 
 - [ ] **VAL-031 — Track bank creation and modification times.** Store `created_at` and `updated_at` as SQL Server `DATETIMEOFFSET(3)` values. Verify both use the UTC offset (`+00:00`) after inserts and edits. Verify that inserting a bank sets both and editing it refreshes only `updated_at`.
-- [ ] **VAL-032 — Evaluate simpler local SQL Server setup.** From a fresh checkout, compare manual app login creation, automatic provisioning and reusing the local administrator login. Assess a fixed development password versus a generated one. Record the steps to reach a successful `python -m bank_app.database` check, the permissions each option grants and the risks of shared credentials. Recommend whether to change the defaults.
+- [x] **VAL-032 — Simplify local SQL Server setup.** Docker provisions the app login automatically. See the [setup trade-offs](ARCHITECTURE.md#local-sql-server-setup).

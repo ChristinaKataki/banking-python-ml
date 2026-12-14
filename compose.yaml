@@ -1,14 +1,15 @@
+# Public development credentials. Keep this instance on localhost.
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_SA_PASSWORD: "LocalSql!2026Demo"
     ports:
       - "127.0.0.1:1433:1433"
     volumes:
-      - sqlserver_data:/var/opt/mssql
+      - local_sql_data:/var/opt/mssql
     healthcheck:
       # Wait for a successful login and query before creating the database.
       test:
@@ -20,16 +21,19 @@ services:
       retries: 20
 
   init:
+    # Only the one-shot SQL client needs to read owner-only bind mounts.
+    user: "0:0"
     image: mcr.microsoft.com/mssql/server:2022-latest
     depends_on:
       sqlserver:
         condition: service_healthy
     environment:
-      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      SQLCMDPASSWORD: "LocalSql!2026Demo"
     volumes:
       - ./bank_app/schema.sql:/schema.sql:ro
+      - ./bank_app/local_setup.sql:/local_setup.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/schema.sql"]
+    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/local_setup.sql"]
 
 volumes:
-  sqlserver_data:
+  local_sql_data:
