@@ -44,6 +44,23 @@ def create_bank(*, name: str, location: str) -> dict:
         return bank
 
 
+def get_all_banks() -> list[dict]:
+    """Return banks in a stable order, including an empty list for a new database."""
+    with get_connection() as db, db.cursor(as_dict=True) as cursor:
+        cursor.execute("SELECT id, name, location FROM dbo.banks ORDER BY id")
+        return cursor.fetchall()
+
+
+def get_bank(*, bank_id: int) -> dict | None:
+    """Return the matching bank or None if the ID does not exist."""
+    with get_connection() as db, db.cursor(as_dict=True) as cursor:
+        cursor.execute(
+            "SELECT id, name, location FROM dbo.banks WHERE id = %s",
+            (bank_id,),
+        )
+        return cursor.fetchone()
+
+
 if __name__ == "__main__":
     # Check that the configured login can read the initialized table.
     with get_connection() as db, db.cursor() as cursor:

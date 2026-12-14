@@ -182,3 +182,14 @@ Send only `name` and `location`. The API rejects extra fields, including
 
 For malformed JSON, a non-object body or an unsupported content type,
 look for the message under `errors.body`.
+
+## Read banks
+
+With Flask and SQL Server running, open `http://127.0.0.1:5000/api/banks`
+in a browser. To retrieve one bank, append its ID from the creation response.
+
+| Request | HTTP status | JSON response |
+| --- | --- | --- |
+| `GET /api/banks` | 200 | All banks in ascending ID order, or `[]` when empty |
+| `GET /api/banks/1` | 200 | The bank with ID 1, including its name and location |
+| `GET /api/banks/1` when ID 1 is missing | 404 | `{"errors":{"id":"Bank not found."}}` |
