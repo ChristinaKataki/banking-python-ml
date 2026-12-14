@@ -28,7 +28,7 @@ sequenceDiagram
     participant S as SQL Server
     B->>F: GET /banks
     F->>D: get_all_banks()
-    D->>S: SELECT id, name, location FROM banks
+    D->>S: SELECT id, name, location FROM dbo.banks ORDER BY id
     S-->>D: Rows
     D-->>F: List of bank records
     F->>F: Render banks.html with Jinja
@@ -40,6 +40,13 @@ The Python client sends `GET /api/banks`. Flask calls the same
 let the browser use ordinary HTML forms and the client use REST methods
 such as PUT and DELETE. Both routes can use the same Python functions
 without making an extra HTTP request inside Flask.
+
+SQL Server does not guarantee row order without an explicit sort. We order
+by the unique ID so repeated reads of the same data give the same list.
+An empty collection still exists, so clients can always iterate over a
+successful list response. A lookup targets one record, so Flask translates
+a missing row (`None`) into HTTP 404. Both routes use `BankResponse` to
+keep the public fields consistent with the creation response.
 
 ## Where decisions belong
 

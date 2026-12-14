@@ -35,3 +35,18 @@ def create_bank():
     saved = database.create_bank(name=bank.name, location=bank.location)
     response = BankResponse.model_validate(saved)
     return response.model_dump(), HTTPStatus.CREATED
+
+
+@app.get("/api/banks")
+def list_banks():
+    banks = database.get_all_banks()
+    return [BankResponse.model_validate(bank).model_dump() for bank in banks]
+
+
+@app.get("/api/banks/<int:bank_id>")
+def get_bank(bank_id: int):
+    bank = database.get_bank(bank_id=bank_id)
+    if bank is None:
+        return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
+
+    return BankResponse.model_validate(bank).model_dump()
