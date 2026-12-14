@@ -1,4 +1,4 @@
-"""Parse API requests and return field errors before accessing SQL Server."""
+"""Parse requests and return field errors before accessing SQL Server."""
 
 from http import HTTPStatus
 from typing import Annotated
@@ -43,9 +43,16 @@ def parse_bank_input():
     if not isinstance(data, dict):
         return None, ({"errors": {"body": "Expected a JSON object."}}, HTTPStatus.BAD_REQUEST)
 
-    try:
-        bank = BankInput.model_validate(data)
-    except ValidationError as error:
-        return None, ({"errors": format_validation_errors(error)}, HTTPStatus.BAD_REQUEST)
+    bank, errors = validate_bank(data)
+    if errors:
+        return None, ({"errors": errors}, HTTPStatus.BAD_REQUEST)
 
     return bank, None
+
+
+def validate_bank(data: dict):
+    """Apply the same field rules to JSON and browser forms."""
+    try:
+        return BankInput.model_validate(data), {}
+    except ValidationError as error:
+        return None, format_validation_errors(error)

@@ -244,7 +244,13 @@ a non-JSON content type returns 415.
 ## Browse saved banks
 
 With Flask and SQL Server running, open http://127.0.0.1:5000/banks.
-If the directory is empty, follow [Create a bank](#create-a-bank) and
-refresh. Select a bank name to see its ID and location, then select
-**Bank directory** to go back. Bootstrap styling loads from jsDelivr
-and requires internet access.
+Select **Add bank**. Enter a name and submit with a blank location.
+Check that the name stays in the form and the location error appears.
+Fill in the location and save. Refresh the detail page and confirm the
+directory shows only one new entry.
+
+Select **Edit bank** on the detail page. Change the location and select
+**Cancel** to discard it. Repeat with **Save changes** and confirm the
+location changes while the ID stays the same.
+
+Bootstrap styling loads from jsDelivr and requires internet access.

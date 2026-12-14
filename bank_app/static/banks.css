@@ -108,3 +108,12 @@ dt { color: #a7b9da; }
   thead th:last-child { width: 39%; }
   .badge { font-size: .72rem; }
 }
+
+form.panel { max-width: 38rem; }
+.form-control { background-color: #090e1b; border-color: #53647f; padding: .8rem; }
+.btn-info {
+  --bs-btn-bg: #80e6ff;
+  --bs-btn-border-color: #80e6ff;
+  font-weight: 600;
+  padding: .65rem 1.2rem;
+}
