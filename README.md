@@ -91,3 +91,39 @@ VALUES (N'Setup test', N'Αθήνα');
 SELECT id, name, location FROM bank_management.dbo.banks
 WHERE name = N'Setup test';
 ```
+
+## Connect Python to SQL Server
+
+After initialization, use a separate login for the app. If you already have
+a login with read and write access to `dbo.banks`, skip the SQL below.
+
+For local development, connect as an administrator in SQL Server Management
+Studio. Replace the placeholder with a unique strong password and run this
+once per database volume. Keep the password out of saved scripts.
+
+```sql
+USE master;
+GO
+CREATE LOGIN bank_app WITH PASSWORD = '<replace before running>';
+GO
+USE bank_management;
+GO
+CREATE USER bank_app FOR LOGIN bank_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.banks TO bank_app;
+GO
+```
+
+Copy the five `DB_*` entries from [.env.example](.env.example) into your
+local `.env` if missing. Set `DB_PASSWORD` to the app login's password.
+The sample host, port, database and username match the local setup above.
+Shell variables override values in the file.
+
+With the virtual environment active and dependencies installed, run this
+from the repository root.
+
+```sh
+python -m bank_app.database
+```
+
+An empty table prints `Connected. Bank count: 0`. The command only reads
+the table. The `with` block closes the connection even if the query fails.
