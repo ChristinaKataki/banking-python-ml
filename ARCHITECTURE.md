@@ -205,3 +205,20 @@ button's confirmation value calls `database.delete_bank`. If the bank
 has already disappeared, the page returns 404. After a successful
 deletion, a 303 redirect takes the browser to the directory so refreshing
 repeats only the GET. The API continues to use HTTP DELETE.
+
+## Standalone Python client
+
+`bank_app/api_client.py` runs in a separate process and uses Requests
+to reach Flask over HTTP. It needs no database credentials. Each call
+checks the expected status and body, including a second read to verify
+the update persisted and a final 404 to verify deletion.
+
+Each endpoint has a Python function so callers can choose individual
+operations. The private `_send` helper handles timeouts and HTTP status
+checks. Only `main()` runs the demonstration, prints progress and treats
+a 404 after deletion as expected.
+
+Names can repeat, so the demo uses the ID from the validated creation
+response. Once it has that ID, a `finally` block attempts deletion even
+if a read or update fails. If creation returns an unexpected response,
+the client stops because it cannot reliably identify its test bank.

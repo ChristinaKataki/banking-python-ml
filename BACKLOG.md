@@ -31,7 +31,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 - [x] **VAL-012 — List banks.** Show saved banks in a browser with a link to each bank and a helpful message when the list is empty.
 - [x] **VAL-013 — Add and edit.** Save valid forms and show field errors while preserving the user's input.
 - [x] **VAL-014 — View and delete.** Show a bank's details and verify both cancelling and confirming deletion.
-- [ ] **VAL-015 — Call the API from Python.** Use Requests in a standalone script to create, read, update and delete a test bank. Check each response.
+- [x] **VAL-015 — Call the API from Python.** Use Requests in a standalone script to create, read, update and delete a test bank. Check each response.
 
 ## Bank app · Verification and handoff
 
