@@ -31,6 +31,18 @@ python -m pytest -q bank_app/tests
 The setup tests check that the SQL Server driver loads and that Flask can
 read JSON prepared by Requests. They run without a database or web server.
 
+## Start Flask locally
+
+From the repository root with the virtual environment active, run
+
+```sh
+python -m flask --app bank_app.app run
+```
+
+Open `http://127.0.0.1:5000/health` in your browser. You should see
+`{"status":"ok"}`. This checks that Flask can respond even when SQL Server
+is offline. Press Ctrl+C in the terminal to stop the development server.
+
 ## Start SQL Server for development
 
 Use Docker Compose v2 with Linux containers on an x86-64 host. Allow at

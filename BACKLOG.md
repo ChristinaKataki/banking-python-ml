@@ -19,7 +19,7 @@ verify. Check it off in the PR that delivers it.
 
 Write a pytest test with each route. Follow one bank through the four operations.
 
-- [ ] **VAL-006 — Start Flask.** Document the launch command and verify a local request gets a response.
+- [x] **VAL-006 — Start Flask.** Document the launch command and verify a local request gets a response.
 - [ ] **VAL-007 — Create.** Submit a name and location and verify the saved bank receives a unique ID.
 - [ ] **VAL-008 — Read.** List all banks, handle an empty list and retrieve one bank by ID with its name and location.
 - [ ] **VAL-009 — Update.** Edit a bank and read it back to confirm its ID stayed the same.
