@@ -12,7 +12,7 @@ def test_create_bank_returns_saved_row():
             "/api/banks", json={"name": " O'Brien ", "location": "Αθήνα"}
         )
 
-    create.assert_called_once_with("O'Brien", "Αθήνα")
+    create.assert_called_once_with(name="O'Brien", location="Αθήνα")
     assert response.status_code == 201
     assert response.get_json() == saved
 

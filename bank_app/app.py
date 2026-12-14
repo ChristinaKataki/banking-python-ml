@@ -32,6 +32,6 @@ def create_bank():
     except ValidationError as error:
         return {"errors": format_validation_errors(error)}, HTTPStatus.BAD_REQUEST
 
-    saved = database.create_bank(bank.name, bank.location)
+    saved = database.create_bank(name=bank.name, location=bank.location)
     response = BankResponse.model_validate(saved)
     return response.model_dump(), HTTPStatus.CREATED

@@ -58,6 +58,22 @@ create an audit record. A shared `update_bank()` service could coordinate
 both writes in one transaction so either both succeed or neither does.
 We could test that behavior once, independently of HTML and JSON.
 
+### Why pass named fields to the database?
+
+For `POST /api/banks`, Flask validates the request with `BankInput` and calls
+`database.create_bank(name=bank.name, location=bank.location)`. The `*` in
+the function signature requires callers to name both arguments. Both are
+strings, so a positional mix-up could otherwise store a city as a bank name.
+
+Passing the whole input model would save some repetition. With just two
+fields, spelling them out keeps the SQL code independent of Pydantic.
+The database returns the saved row as a dictionary. Flask uses
+`BankResponse` to select the public fields, so adding a database column
+won't accidentally expose it through the API.
+
+Revisit a shared model if several operations start passing the same long
+list of fields or if a bank gains business rules of its own.
+
 ## Bank table
 
 The `bank_management` database will store banks in `dbo.banks`. SQL Server
