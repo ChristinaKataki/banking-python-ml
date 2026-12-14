@@ -17,20 +17,29 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/api/banks")
-def create_bank():
+def parse_bank_input():
+    """Return the validated input or a Flask error response for POST and PUT."""
     if not request.is_json:
         message = "Use Content-Type application/json."
-        return {"errors": {"body": message}}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE
+        return None, ({"errors": {"body": message}}, HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
 
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return {"errors": {"body": "Expected a JSON object."}}, HTTPStatus.BAD_REQUEST
+        return None, ({"errors": {"body": "Expected a JSON object."}}, HTTPStatus.BAD_REQUEST)
 
     try:
         bank = BankInput.model_validate(data)
     except ValidationError as error:
-        return {"errors": format_validation_errors(error)}, HTTPStatus.BAD_REQUEST
+        return None, ({"errors": format_validation_errors(error)}, HTTPStatus.BAD_REQUEST)
+
+    return bank, None
+
+
+@app.post("/api/banks")
+def create_bank():
+    bank, error = parse_bank_input()
+    if error:
+        return error
 
     saved = database.create_bank(name=bank.name, location=bank.location)
     response = BankResponse.model_validate(saved)
@@ -50,3 +59,18 @@ def get_bank(bank_id: int):
         return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
 
     return BankResponse.model_validate(bank).model_dump()
+
+
+@app.put("/api/banks/<int:bank_id>")
+def update_bank(bank_id: int):
+    bank, error = parse_bank_input()
+    if error:
+        return error
+
+    updated = database.update_bank(
+        bank_id=bank_id, name=bank.name, location=bank.location
+    )
+    if updated is None:
+        return {"errors": {"id": "Bank not found."}}, HTTPStatus.NOT_FOUND
+
+    return BankResponse.model_validate(updated).model_dump()

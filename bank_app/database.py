@@ -61,6 +61,23 @@ def get_bank(*, bank_id: int) -> dict | None:
         return cursor.fetchone()
 
 
+def update_bank(*, bank_id: int, name: str, location: str) -> dict | None:
+    """Replace both fields and return the updated row, or None for a missing ID."""
+    with get_connection() as db, db.cursor(as_dict=True) as cursor:
+        cursor.execute(
+            """
+            UPDATE dbo.banks
+            SET name = %s, location = %s
+            OUTPUT INSERTED.id, INSERTED.name, INSERTED.location
+            WHERE id = %s
+            """,
+            (name, location, bank_id),
+        )
+        bank = cursor.fetchone()
+        db.commit()
+        return bank
+
+
 if __name__ == "__main__":
     # Check that the configured login can read the initialized table.
     with get_connection() as db, db.cursor() as cursor:

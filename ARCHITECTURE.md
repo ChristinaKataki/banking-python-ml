@@ -81,6 +81,16 @@ won't accidentally expose it through the API.
 Revisit a shared model if several operations start passing the same long
 list of fields or if a bank gains business rules of its own.
 
+### Why require both fields for updates?
+
+The bank has only two editable fields. Replacing both with PUT lets creation
+and updates share `BankInput` and avoids special rules for omitted fields.
+The URL identifies the bank. SQL uses that ID only in the WHERE clause.
+
+SQL Server's `OUTPUT INSERTED` returns the values after the update in the
+same statement. If no row matches, `fetchone()` returns `None` and Flask
+responds with 404. This saves a separate lookup.
+
 ## Bank table
 
 The `bank_management` database will store banks in `dbo.banks`. SQL Server
