@@ -43,12 +43,12 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 - [x] **VAL-019 — Choose data.** Document the source or generation method, the meaning of each input and which value means approved.
 - [x] **VAL-020 — Inspect the data.** Summarize missing values, duplicates, unusual values and the balance of approvals and rejections.
-- [ ] **VAL-021 — Prepare the split.** Create repeatable training and test sets. Learn missing-value replacements, category encoding and scaling from training data alone.
+- [x] **VAL-021 — Prepare the split.** Encode the binary fields and create reproducible, stratified training and test sets.
 - [ ] **VAL-022 — Export prepared data.** Save the processed splits with labels and verify they reload with the expected columns and row counts.
 
 ## Loan study · Models and findings
 
-- [ ] **VAL-023 — Train K-nearest neighbors (KNN).** Explain how nearby examples vote and choose the number of neighbors using training data.
+- [ ] **VAL-023 — Train K-nearest neighbors (KNN).** Scale numeric inputs within each training fold. Explain how nearby examples vote and choose the number of neighbors using training data.
 - [ ] **VAL-024 — Train a decision tree.** Explain one decision path and choose a depth using training data.
 - [ ] **VAL-025 — Compare results.** Report accuracy, precision, recall and F1 for both models on the same held-out test rows. Explain what each type of mistake means.
 - [ ] **VAL-026 — Examine feature importance.** Identify influential inputs and explain why importance alone cannot establish cause.
