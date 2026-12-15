@@ -4,7 +4,7 @@ This guide maps the [assignment](Validata%20Group_Python_ML%20Task%20%282%29.pdf
 to the implementation and verification steps. Both projects use Python 3.12.
 The loan study runs independently of Flask and SQL Server.
 
-## Part 1 — Bank management
+## Part 1 - Bank management
 
 | Requirement | Implementation and checks |
 | --- | --- |
@@ -22,7 +22,7 @@ The unit tests use mocks. For a live check, follow the setup guide and run
 its details, change its location and reload. Confirm the new location
 persists, then delete the sample and check that it disappears from the list.
 
-## Part 2 — Loan approval prediction
+## Part 2 - Loan approval prediction
 
 | Requirement | Deliverable and evidence |
 | --- | --- |
@@ -32,7 +32,7 @@ persists, then delete the sample and check that it disappears from the list.
 | Compare performance on unseen rows | [Evaluation](machine_learning/evaluate_models.py) reports accuracy, precision, recall, specificity, F1 and confusion matrices for the same 854 applications. |
 | Identify influential features | [Permutation importance](machine_learning/feature_importance.py) measures the change in F1 when each input is shuffled. |
 | Select a model and advise the bank | [Recommendation](machine_learning/README.md#model-recommendation) explains the decision tree pilot, error costs and checks before use. |
-| Report findings and insights | [Two-page report](machine_learning/report.pdf) includes reproduction commands in section 3, results in sections 4–5 and the recommendation in section 6. |
+| Report findings and insights | [Two-page report](machine_learning/report.pdf) includes reproduction commands in section 3, results in sections 4-5 and the recommendation in section 6. |
 
 Follow the [study instructions](machine_learning/README.md#inspect-the-data)
 to reproduce the analysis. The target records loan decisions. Assessing
