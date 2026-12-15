@@ -126,3 +126,72 @@ F1 balances precision and recall for approvals. With `refit="f1"`, the
 search selects the highest mean F1 and refits the pipeline with five
 neighbors on all 3,415 training rows. The 854 test rows remain reserved
 for the final comparison with the decision tree.
+
+## Train the decision tree
+
+Run `python machine_learning/train_tree.py` from the repository root.
+A decision tree learns a series of yes/no questions. Each question compares
+one feature with a threshold, so the inputs can stay in their original units.
+
+### Choosing a split criterion and depth limit
+
+At each node the tree tries questions such as “Is the CIBIL score at most
+549.5?” It chooses the split that most reduces impurity, a measure of how
+mixed the decisions are. Each child’s impurity is weighted by its share
+of the parent’s applications.
+
+- **Gini** measures the probability that two independent draws from the
+  node’s class distribution have different labels.
+- **Entropy** measures uncertainty about the label in bits. The reduction
+  in entropy from a split is called information gain.
+
+Both measures reach zero when all applications in a node have the same
+decision. Either criterion can choose a different threshold because they
+give different weights to changes in class proportions.
+
+The depth limit caps the number of questions along a path. Shallow trees
+can miss patterns, while deep trees can fit details specific to training
+examples. Grid search tests both criteria at every limit from 1 through 30
+using the same five training folds as KNN.
+
+#### Best F1 configuration for each criterion
+
+Each row shows the five validation metrics for one configuration, averaged
+over the same five folds.
+
+| Criterion | `max_depth` | Accuracy | Precision | Recall | Specificity | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gini | 20 | 0.9818 | 0.9841 | 0.9868 | 0.9736 | **0.9854** |
+| Entropy | 15 | 0.9798 | 0.9818 | 0.9859 | 0.9698 | 0.9838 |
+
+Gini achieved the highest mean F1. Every limit from 20 through 30 tied
+for that score, so grid search selected the first one, 20. The tree
+refitted on all 3,415 training rows reached an actual depth of 16.
+
+#### Best configurations by metric
+
+Each row identifies the settings that maximized that metric independently
+across all 60 configurations.
+
+| Metric | Best criterion | Best depth limits | Best mean score |
+| --- | --- | --- | ---: |
+| Accuracy | Gini | 20–30 | 0.9818 |
+| Precision | Both | 1 | 0.9949 |
+| Recall | Both | 2 | 0.9991 |
+| Specificity | Both | 1 | 0.9922 |
+| F1 | Gini | 20–30 | 0.9854 |
+
+Both training scripts use [validation.py](validation.py) to define the
+metrics, print the mean scores and list tied winners for each metric.
+
+### Example prediction
+
+The sixth application in [train.csv](data/processed/train.csv) reaches a
+decision after just two questions.
+
+1. Is the CIBIL score at most 549.5? Yes, the score is 320.
+2. Is the loan term at most 5? No, the term is 16.
+
+This path ends at a leaf where all 1,139 training applications were rejected.
+The tree therefore predicts rejection (0). This example illustrates a learned
+rule. Performance on unseen applications requires the separate test set.
