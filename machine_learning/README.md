@@ -1,42 +1,32 @@
 # Loan approval study
 
-The goal is to predict whether a lender approved a mortgage application.
+The goal is to predict whether a loan application will be approved.
 
 ## Dataset
 
-Wooldridge’s [loanapp.csv](data/loanapp.csv) was downloaded from
-[Rdatasets](https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/wooldridge/loanapp.csv). It contains
-1,989 mortgage applications. Lenders approved 1,745 and denied 244.
-The approvals include 61 offers that applicants declined.
+[loan_approval_dataset.csv](data/loan_approval_dataset.csv) was downloaded from
+Archit Sharma’s [Loan Approval Prediction Dataset on Kaggle](https://www.kaggle.com/datasets/architsharma01/loan-approval-prediction-dataset).
+It contains 4,269 applications across 13 columns. Of these applications,
+2,656 were approved and 1,613 were rejected.
 
 ## Inputs and target
 
-The study uses five inputs to predict `approve`. The column names follow the
-[Wooldridge data dictionary](https://vincentarelbundock.github.io/Rdatasets/doc/wooldridge/loanapp.html).
+The study uses five inputs to predict `loan_status`. The positive class is
+`Approved` and the negative class is `Rejected`.
 
-| Column | Meaning |
+| Input | Meaning |
 | --- | --- |
-| `appinc` | Applicant income in thousands of dollars |
-| `loanamt` | Loan amount in thousands of dollars |
-| `term` | Loan term in months |
-| `self` | 1 if self-employed, 0 otherwise |
-| `chist` | 0 if accounts were at least 60 days delinquent, 1 otherwise |
-| `approve` | 1 if approved, 0 if denied |
+| `income_annum` | Applicant’s annual income |
+| `loan_amount` | Requested loan amount |
+| `loan_term` | Loan duration |
+| `cibil_score` | Applicant’s credit score, ranging from 300 to 900 |
+| `self_employed` | Whether the applicant is self-employed (`Yes` or `No`) |
 
-The inputs exclude `action` and `reject` because both reveal the outcome.
+A value of `No` for `self_employed` does not distinguish salaried applicants
+from unemployed applicants.
 
-## Limitations
+## Reading the CSV
 
-The credit history flag records delinquency and provides no numerical credit
-score. Historical lending decisions may reflect bias. Predicting approval
-does not establish whether the applicant would repay the loan or whether
-the decision was fair.
-
-## Original study
-
-W. C. Hunter and M. B. Walker (1996), “The Cultural Affinity Hypothesis and
-Mortgage Lending Decisions,” *Journal of Real Estate Finance and Economics*
-13, 57–70.
-
-[Rdatasets](https://github.com/vincentarelbundock/Rdatasets#license) lists the
-redistribution terms for the data as unconfirmed.
+Some column names and text values have leading spaces. Use
+`skipinitialspace=True` when reading the CSV with pandas or Python’s
+`csv` module.
