@@ -5,23 +5,21 @@ We want to predict whether a lender approved a mortgage application. Wooldridgeâ
 Of these, 1,745 were approved and 244 were denied. Approvals include 61 offers
 that applicants chose not to accept.
 
-## Get the data
+## Data file
 
-From the repository root, run the following command with Python 3.12 and an
-internet connection. No sign-in, extra packages or database setup is needed.
+[loanapp.csv](data/loanapp.csv) is included in the repository and works offline.
+It matches the [original CSV from Rdatasets](https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/wooldridge/loanapp.csv).
+Keep the file unchanged so we can revisit our choice of inputs later.
 
-```sh
-python machine_learning/download_data.py
-```
+[Rdatasets](https://github.com/vincentarelbundock/Rdatasets#license) could not
+confirm the redistribution terms for the data. Check those terms before
+publishing the dataset.
 
-The script downloads a [fixed version of the CSV](https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/wooldridge/loanapp.csv)
-from Rdatasets. Each run replaces the local file
-`machine_learning/data/loan_applications.csv`. Git ignores this file.
+## Columns for the study
 
-## What we keep
-
-The first five columns describe the application. The last column is the outcome
-we want to predict. We keep the original names so you can look them up in the
+During preprocessing, select the five inputs below by name and use `approve`
+as the target. These inputs describe the applicantâ€™s finances, employment,
+credit history and requested loan. See the
 [Wooldridge data dictionary](https://vincentarelbundock.github.io/Rdatasets/doc/wooldridge/loanapp.html).
 
 | Column | Meaning |
