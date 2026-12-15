@@ -262,3 +262,40 @@ with a very low income. Related inputs can also carry overlapping information.
 These scores describe how the fitted models use this dataset. They cannot
 establish why a lender made a decision or whether changing one input would
 cause a different outcome.
+
+## Model recommendation
+
+Choose the **Gini decision tree with a depth limit of 20** for a pilot
+that predicts recorded approval decisions. Run it alongside the bank’s
+existing process, with predictions hidden from reviewers during the pilot.
+
+On the 854 held-out applications, the tree matched 843 decisions and KNN
+matched 820. The tree also had higher approval F1 (0.9897 versus 0.9680).
+Reviewers can trace each prediction through the tree’s threshold checks.
+
+### How error costs affect the choice
+
+| Disagreement with recorded decision | KNN | Tree | Potential cost if acted on |
+| --- | ---: | ---: | --- |
+| Predicted approval for a rejection | 18 | 7 | A policy exception could go unnoticed. |
+| Predicted rejection for an approval | 16 | 4 | An applicant could face a delay or lose access to credit. |
+
+The tree made 11 fewer errors of the first kind and 12 fewer of the second.
+If each error type has a fixed positive cost, the tree costs less on this
+sample regardless of which error is more expensive. Actual costs may vary
+by application and loan amount. The dataset provides neither those costs
+nor repayment outcomes, so it cannot establish financial savings.
+
+### Checks before deployment
+
+- Validate on recent bank applications from a later period. Confirm that
+  all five inputs were available at decision time and that the recorded
+  decisions reflect current policy.
+- Check credit score quality and coverage. The tree relies heavily on this
+  input. Route missing or invalid scores to a human reviewer.
+- Review disagreements against policy and compare error rates across
+  applicant groups where lawful. Historical decisions can carry bias even
+  when a model reproduces them accurately.
+- Set acceptable error rates and monitoring thresholds before the pilot.
+  Keep lending decisions under human review. Assess repayment risk separately
+  using observed repayment data before making claims about defaults.
