@@ -80,6 +80,41 @@ The selected fields are complete, so the script flags missing values or
 unexpected categories for review.
 
 Numeric values stay in their original units. KNN needs scaling because it
-compares distances. Its training pipeline will fit the scaler on each
+compares distances. Its training pipeline fits the scaler on each
 training fold to keep validation and test data out of that calculation.
 The decision tree can use the original units.
+
+## Train K-nearest neighbors (KNN)
+
+Run `python machine_learning/train_knn.py` from the repository root.
+The script reads [train.csv](data/processed/train.csv) and prints the mean
+validation F1 for each candidate and the selected number of neighbors.
+
+KNN finds the `k` closest training applications by Euclidean distance.
+Each gets one vote. For example, if three of five neighbors were approved,
+KNN predicts approval. Odd values of `k` avoid tied votes between the two
+outcomes.
+
+Income and loan amounts use much larger numbers than loan terms or credit
+scores. To keep their units from dominating distance, the pipeline subtracts
+each numeric feature’s training mean and divides by its standard deviation.
+The binary self-employment flag stays at 0 or 1.
+
+### Choosing k
+
+`GridSearchCV` divides the 3,415 training rows into five folds with similar
+approval rates. For each candidate, it fits the scaler and KNN on four folds
+and validates on the fifth. Each fold serves as validation once.
+
+| Neighbors | Mean validation F1 |
+| ---: | ---: |
+| 3 | 0.9558 |
+| 5 | 0.9621 |
+| 7 | 0.9597 |
+| 9 | 0.9583 |
+| 11 | 0.9582 |
+
+F1 combines precision and recall for approvals. Five neighbors gave the
+highest mean F1 among these candidates. The search refits the selected
+pipeline on all 3,415 training rows. The 854 test rows remain reserved
+for the final comparison with the decision tree.
