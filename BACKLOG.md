@@ -56,7 +56,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 ## Delivery
 
-- [ ] **VAL-028 — Write the report.** Summarize the data, methods, comparison and recommendations. Include instructions to reproduce the results.
+- [x] **VAL-028 — Write the report.** Summarize the data, methods, comparison and recommendations. Include instructions to reproduce the results.
 - [ ] **VAL-029 — Check the brief.** Match each [PDF requirement](Validata%20Group_Python_ML%20Task%20%282%29.pdf) to a file, test or report section and resolve any gaps.
 - [ ] **VAL-030 — Rehearse delivery.** Follow the README in a clean environment, run the app and tests, and regenerate the loan study results.
 
