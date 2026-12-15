@@ -41,7 +41,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 ## Loan study · Data
 
-- [ ] **VAL-019 — Choose data.** Document the source or generation method, the meaning of each input and which value means approved.
+- [x] **VAL-019 — Choose data.** Document the source or generation method, the meaning of each input and which value means approved.
 - [ ] **VAL-020 — Inspect the data.** Summarize missing values, duplicates, unusual values and the balance of approvals and rejections.
 - [ ] **VAL-021 — Prepare the split.** Create repeatable training and test sets. Learn missing-value replacements, category encoding and scaling from training data alone.
 - [ ] **VAL-022 — Export prepared data.** Save the processed splits with labels and verify they reload with the expected columns and row counts.
