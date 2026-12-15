@@ -1,5 +1,7 @@
 # Loan approval study
 
+[Read the two-page report](report.pdf) · [LaTeX source](report.tex)
+
 The goal is to predict whether a loan application will be approved.
 
 ## Dataset
