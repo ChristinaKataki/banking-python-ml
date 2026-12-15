@@ -1,3 +1,6 @@
+# Keep the existing default volume name after moving Compose into bank_app.
+name: validata
+
 # Public development credentials. Keep this instance on localhost.
 services:
   sqlserver:
@@ -30,7 +33,7 @@ services:
     environment:
       SQLCMDPASSWORD: ${DB_PASSWORD:?Missing DB_PASSWORD}
     volumes:
-      - ./bank_app/schema.sql:/schema.sql:ro
+      - ./schema.sql:/schema.sql:ro
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
     command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/schema.sql"]
 
