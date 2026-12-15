@@ -126,3 +126,42 @@ F1 balances precision and recall for approvals. With `refit="f1"`, the
 search selects the highest mean F1 and refits the pipeline with five
 neighbors on all 3,415 training rows. The 854 test rows remain reserved
 for the final comparison with the decision tree.
+
+## Train the decision tree
+
+Run `python machine_learning/train_tree.py` from the repository root.
+A decision tree learns a series of yes/no questions. Each question compares
+one feature with a threshold, so the inputs can stay in their original units.
+
+### Choosing a depth limit
+
+`max_depth` limits how many questions the tree can ask along one path.
+A shallow tree can miss useful patterns. A deeper tree can learn details
+that apply only to the training examples.
+
+The script tries limits from 1 through 30 on the same five training folds as
+KNN. It prints every candidate’s mean validation scores and lists ties.
+
+| Metric | Best depth limits | Best mean score |
+| --- | --- | ---: |
+| Accuracy | 20–30 | 0.9818 |
+| Precision | 1 | 0.9949 |
+| Recall | 2 | 0.9991 |
+| Specificity | 1 | 0.9922 |
+| F1 | 20–30 | 0.9854 |
+
+As with KNN, F1 determines which model to refit. Grid search takes the first
+candidate in an exact tie. Trying limits in ascending order selects 20.
+After refitting on all 3,415 training rows, the longest path uses 16 questions.
+
+### Example prediction
+
+The sixth application in [train.csv](data/processed/train.csv) reaches a
+decision after just two questions.
+
+1. Is the CIBIL score at most 549.5? Yes, the score is 320.
+2. Is the loan term at most 5? No, the term is 16.
+
+This path ends at a leaf where all 1,139 training applications were rejected.
+The tree therefore predicts rejection (0). This example illustrates a learned
+rule. Performance on unseen applications requires the separate test set.
