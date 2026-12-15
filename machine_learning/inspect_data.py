@@ -1,16 +1,10 @@
 """Summarize the loan applications without changing the source CSV."""
 
-from pathlib import Path
-
-import pandas as pd
-
-
-DATA_FILE = Path(__file__).parent / "data" / "loan_approval_dataset.csv"
-INPUTS = ["income_annum", "loan_amount", "loan_term", "cibil_score", "self_employed"]
+from loan_data import INPUTS, load_loans
 
 
 def main():
-    loans = pd.read_csv(DATA_FILE, skipinitialspace=True)
+    loans = load_loans()
     print(f"Applications: {len(loans):,}")
     print(f"Missing values: {loans.isna().sum().sum()}")
     print(f"Repeated IDs: {loans['loan_id'].duplicated().sum()}")

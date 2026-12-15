@@ -51,3 +51,30 @@ file unchanged.
 - Approvals account for 62.2% of applications and rejections for 37.8%.
   Always predicting approval would reach 62.2% accuracy on this dataset
   while missing every rejection.
+
+## Prepare training and test sets
+
+After installing the requirements above, run `python machine_learning/prepare_data.py`
+from the repository root. The script prepares both sets in memory and prints
+their sizes and approval rates.
+
+| Set | Applications | Approved | Rejected |
+| --- | ---: | ---: | ---: |
+| Training (80%) | 3,415 | 2,125 | 1,290 |
+| Test (20%) | 854 | 531 | 323 |
+
+An 80/20 split leaves hundreds of examples of each outcome for evaluation
+while keeping more training examples than a 70/30 split. Stratifying by
+`loan_status` keeps the approval rate near 62.2% in both sets. The fixed
+random seed (42) gives both models the same rows on each run with the
+same input order.
+
+The script keeps the five inputs and the target. It maps `Yes` and `Approved`
+to 1, and `No` and `Rejected` to 0. These mappings are fixed in advance.
+The selected fields are complete, so the script flags missing values or
+unexpected categories for review.
+
+Numeric values stay in their original units. KNN needs scaling because it
+compares distances. Its training pipeline will fit the scaler on each
+training fold to keep validation and test data out of that calculation.
+The decision tree can use the original units.
