@@ -133,26 +133,42 @@ Run `python machine_learning/train_tree.py` from the repository root.
 A decision tree learns a series of yes/no questions. Each question compares
 one feature with a threshold, so the inputs can stay in their original units.
 
-### Choosing a depth limit
+### Choosing a split criterion and depth limit
 
-`max_depth` limits how many questions the tree can ask along one path.
-A shallow tree can miss useful patterns. A deeper tree can learn details
-that apply only to the training examples.
+At each node the tree tries questions such as “Is the CIBIL score at most
+549.5?” It chooses the split that most reduces impurity, a measure of how
+mixed the decisions are. Each child’s impurity is weighted by its share
+of the parent’s applications.
 
-The script tries limits from 1 through 30 on the same five training folds as
-KNN. It prints every candidate’s mean validation scores and lists ties.
+- **Gini** measures the probability that two independent draws from the
+  node’s class distribution have different labels.
+- **Entropy** measures uncertainty about the label in bits. The reduction
+  in entropy from a split is called information gain.
 
-| Metric | Best depth limits | Best mean score |
-| --- | --- | ---: |
-| Accuracy | 20–30 | 0.9818 |
-| Precision | 1 | 0.9949 |
-| Recall | 2 | 0.9991 |
-| Specificity | 1 | 0.9922 |
-| F1 | 20–30 | 0.9854 |
+Both measures reach zero when all applications in a node have the same
+decision. Either criterion can choose a different threshold because they
+give different weights to changes in class proportions.
 
-As with KNN, F1 determines which model to refit. Grid search takes the first
-candidate in an exact tie. Trying limits in ascending order selects 20.
-After refitting on all 3,415 training rows, the longest path uses 16 questions.
+The depth limit caps the number of questions along a path. Shallow trees
+can miss patterns, while deep trees can fit details specific to training
+examples. Grid search tests both criteria at every limit from 1 through 30
+using the same five training folds as KNN.
+
+| Metric | Best criterion | Best depth limits | Best mean score |
+| --- | --- | --- | ---: |
+| Accuracy | Gini | 20–30 | 0.9818 |
+| Precision | Both | 1 | 0.9949 |
+| Recall | Both | 2 | 0.9991 |
+| Specificity | Both | 1 | 0.9922 |
+| F1 | Gini | 20–30 | 0.9854 |
+
+Gini’s best mean F1 was 0.9854. Entropy peaked at 0.9838 with a depth
+limit of 15. Grid search selects the first candidate in an exact F1 tie,
+so the selected limit is 20. After refitting on all 3,415 training rows,
+the longest path uses 16 questions.
+
+Both training scripts use [validation.py](validation.py) to define the
+metrics, print the mean scores and list tied winners for each metric.
 
 ### Example prediction
 
