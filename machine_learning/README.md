@@ -25,8 +25,29 @@ The study uses five inputs to predict `loan_status`. The positive class is
 A value of `No` for `self_employed` does not distinguish salaried applicants
 from unemployed applicants.
 
-## Reading the CSV
+## Inspect the data
 
-Some column names and text values have leading spaces. Use
-`skipinitialspace=True` when reading the CSV with pandas or Python’s
-`csv` module.
+Run these commands from the repository root with Python 3.12.
+
+```sh
+python -m pip install -r machine_learning/requirements.txt
+python machine_learning/inspect_data.py
+```
+
+The script ignores spaces after commas when reading the CSV. It leaves the
+file unchanged.
+
+### Findings
+
+- All 4,269 rows have complete values and unique application IDs. No rows
+  match on every field after excluding the ID. Each combination of the five
+  model inputs is also unique.
+- Annual income ranges from 200,000 to 9,900,000, loan amounts from 300,000
+  to 39,500,000 and loan terms from 2 to 20. Credit scores fall within
+  300–900. Self-employment has two values, `Yes` and `No`.
+- 28 applications report a residential asset value of −100,000. The cause
+  is unknown. This field is outside the five model inputs, so all rows
+  remain in the study.
+- Approvals account for 62.2% of applications and rejections for 37.8%.
+  Always predicting approval would reach 62.2% accuracy on this dataset
+  while missing every rejection.
