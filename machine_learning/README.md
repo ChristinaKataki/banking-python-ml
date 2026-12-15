@@ -195,3 +195,37 @@ decision after just two questions.
 This path ends at a leaf where all 1,139 training applications were rejected.
 The tree therefore predicts rejection (0). This example illustrates a learned
 rule. Performance on unseen applications requires the separate test set.
+
+## Compare the models on held-out applications
+
+Run `python machine_learning/evaluate_models.py` from the repository root.
+The script repeats both training searches using only the training data.
+It then reads [test.csv](data/processed/test.csv) once and evaluates both
+selected models on the same 854 applications.
+
+| Model | Accuracy | Precision | Recall | Specificity | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| KNN (5 neighbors) | 0.9602 | 0.9662 | 0.9699 | 0.9443 | 0.9680 |
+| Decision tree (Gini, depth limit 20) | 0.9871 | 0.9869 | 0.9925 | 0.9783 | 0.9897 |
+
+### Confusion matrices
+
+Each row shows how a model classified applications with the same recorded
+decision. The test set contains 323 rejections and 531 approvals.
+
+| Model | Recorded decision | Predicted rejection | Predicted approval |
+| --- | --- | ---: | ---: |
+| KNN | Rejected | 305 | 18 |
+| KNN | Approved | 16 | 515 |
+| Decision tree | Rejected | 316 | 7 |
+| Decision tree | Approved | 4 | 527 |
+
+- A **false positive** means the model predicted approval for a recorded
+  rejection. KNN made 18 such errors and the tree made 7.
+- A **false negative** means the model predicted rejection for a recorded
+  approval. KNN made 16 such errors and the tree made 4.
+
+The tree made 11 errors compared with 34 for KNN and scored higher on all
+five metrics on this split. These scores measure agreement with recorded
+decisions. The dataset gives no repayment outcomes, so the scores cannot
+establish which model would reduce loan defaults.
