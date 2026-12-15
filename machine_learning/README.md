@@ -54,9 +54,14 @@ file unchanged.
 
 ## Prepare training and test sets
 
-After installing the requirements above, run `python machine_learning/prepare_data.py`
-from the repository root. The script prepares both sets in memory and prints
-their sizes and approval rates.
+The preprocessed dataset consists of [train.csv](data/processed/train.csv)
+and [test.csv](data/processed/test.csv). Each file contains the five inputs
+followed by the encoded decision, `loan_status`.
+
+To regenerate both files, run `python machine_learning/prepare_data.py` from
+the repository root after installing the requirements above. The script
+overwrites both CSVs and reads each one back to verify the columns, row
+order and values against the prepared data.
 
 | Set | Applications | Approved | Rejected |
 | --- | ---: | ---: | ---: |
