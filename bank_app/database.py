@@ -4,26 +4,21 @@ import os
 from pathlib import Path
 
 import pymssql
-from dotenv import dotenv_values
+from dotenv import load_dotenv
 
 
-ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+# Shell variables take precedence over the committed local demo settings.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
 
 
 def get_connection():
-    """Open a connection. Use 'with get_connection() as db' to close it on exit."""
-    # Keep passwords literal and allow the shell to override local settings.
-    settings = {**dotenv_values(ENV_FILE, interpolate=False), **os.environ}
-    for key in ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"):
-        if not settings.get(key):
-            raise ValueError(f"Set {key} in .env or the environment.")
-
+    """Open a SQL Server connection using the configured environment."""
     return pymssql.connect(
-        server=settings["DB_HOST"],
-        port=settings["DB_PORT"],
-        database=settings["DB_NAME"],
-        user=settings["DB_USER"],
-        password=settings["DB_PASSWORD"],
+        server=os.environ["DB_HOST"],
+        port=os.environ["DB_PORT"],
+        database=os.environ["DB_NAME"],
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
         login_timeout=5,
     )
 

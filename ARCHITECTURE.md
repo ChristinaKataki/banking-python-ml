@@ -222,3 +222,23 @@ Names can repeat, so the demo uses the ID from the validated creation
 response. Once it has that ID, a `finally` block attempts deletion even
 if a read or update fails. If creation returns an unexpected response,
 the client stops because it cannot reliably identify its test bank.
+
+## Local SQL Server setup
+
+`docker compose run --rm init` starts SQL Server and runs `schema.sql`.
+Only the short-lived SQL client runs as container root to read the
+read-only schema mount on restrictive Linux checkouts.
+
+The tracked `.env` holds only public demo settings. Compose passes
+`DB_PASSWORD` to SQL Server and the initializer. Python loads the same
+file with python-dotenv so the Flask server and standalone connection
+check both work. Existing shell variables take precedence.
+
+For this local exercise, Flask uses SQL Server's built-in `sa` login.
+This removes the extra login script and a second password. The cost is
+full administrator access across the instance. Anyone who can reach
+SQL Server can use the published password. Keep the port bound to
+localhost and use only sample data on a trusted machine.
+
+On a shared server, use a dedicated account with SELECT, INSERT, UPDATE
+and DELETE on the banks table. Supply its credentials through the shell.
