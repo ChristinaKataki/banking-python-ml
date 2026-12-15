@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 
 # Shell variables take precedence over the committed local demo settings.
-load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
+load_dotenv(Path(__file__).resolve().parent / ".env", interpolate=False)
 
 
 def get_connection():

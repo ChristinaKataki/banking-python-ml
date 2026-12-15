@@ -1,9 +1,8 @@
-# Project architecture
+# Bank app architecture
 
-The bank app and the loan study run independently. This is the initial design.
-We'll add files as the [tickets](BACKLOG.md) need them.
+[Setup and API examples](README.md) · [Route tests](tests/README.md)
 
-## Planned layout
+## Layout
 
 ```text
 bank_app/
@@ -13,12 +12,13 @@ bank_app/
 ├── validation.py      URL and JSON parsing, API validation errors
 ├── schemas.py         Pydantic input validation and response fields
 ├── database.py        SQL Server connections and bank queries
+├── compose.yaml       Local SQL Server and schema initialization
+├── .env               Public development settings
 ├── schema.sql         Database and table setup
 ├── templates/         Jinja HTML pages and forms, styled with Bootstrap
 ├── api_client.py      Standalone Python client using Requests
 ├── requirements.txt   Python dependencies for the bank app
 └── tests/             Pytest tests for pages and API responses
-machine_learning/      Loan data preparation, model comparison and report
 ```
 
 ## Why two Flask Blueprints?
@@ -225,7 +225,7 @@ the client stops because it cannot reliably identify its test bank.
 
 ## Local SQL Server setup
 
-`docker compose run --rm init` starts SQL Server and runs `schema.sql`.
+`docker compose -f bank_app/compose.yaml run --rm init` starts SQL Server and runs `schema.sql`.
 Only the short-lived SQL client runs as container root to read the
 read-only schema mount on restrictive Linux checkouts.
 

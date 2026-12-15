@@ -1,8 +1,30 @@
 # Loan approval study
 
-[Read the two-page report](report.pdf) · [LaTeX source](report.tex)
+[Both projects](../README.md) · [Read the two-page report](report.pdf) · [LaTeX source](report.tex)
 
 The goal is to predict whether a loan application will be approved.
+
+## Run the study
+
+Use Python 3.12 from the repository root. Start in a fresh virtual environment
+and install only the [study dependencies](requirements.txt).
+
+```sh
+python -m venv .venv-ml
+```
+
+Activate with `source .venv-ml/bin/activate` on Linux or macOS, or
+`.\.venv-ml\Scripts\Activate.ps1` in PowerShell. Then run
+
+```sh
+python -m pip install -r machine_learning/requirements.txt
+python machine_learning/evaluate_models.py
+python machine_learning/feature_importance.py
+```
+
+Both scripts use the [committed training and test files](data/processed/).
+For the full workflow, start with [data inspection](#inspect-the-data)
+and [regenerate the split](#prepare-training-and-test-sets).
 
 ## Dataset
 

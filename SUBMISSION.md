@@ -8,13 +8,13 @@ The loan study runs independently of Flask and SQL Server.
 
 | Requirement | Implementation and checks |
 | --- | --- |
-| SQL Server database and bank table | [Schema](bank_app/schema.sql) creates the database and a table with an integer primary key, name and location. [Compose](compose.yaml) starts SQL Server and initializes the schema. |
+| SQL Server database and bank table | [Schema](bank_app/schema.sql) creates the database and a table with an integer primary key, name and location. [Compose](bank_app/compose.yaml) starts SQL Server and initializes the schema. |
 | Flask CRUD routes | [Flask entry point](bank_app/app.py), [JSON routes](bank_app/api.py) and [database operations](bank_app/database.py) handle creation, listing, lookup, edits and deletion. |
 | Add a bank through a form | [Browser routes](bank_app/web.py) serve the [add and edit form](bank_app/templates/bank_form.html) and process submissions. |
 | List banks and show individual details | [Directory](bank_app/templates/banks.html) links to [details](bank_app/templates/bank.html) with the bank’s name and location. [Deletion](bank_app/templates/delete_bank.html) requires confirmation. |
 | Python REST client and CRUD verification | [Requests client](bank_app/api_client.py) creates a temporary bank, checks both read routes, verifies the update and confirms a 404 after deletion. |
 | Pytest coverage of Flask routes and methods | [Route matrix](bank_app/tests/README.md) lists the methods, expected responses and test files. [Database tests](bank_app/tests/test_database.py) and [client tests](bank_app/tests/test_api_client.py) cover the supporting code. |
-| Comments and setup instructions | [Run locally](README.md#run-locally) covers [dependencies](bank_app/requirements.txt), tests, database initialization and startup. Inline comments explain safeguards in the schema and client. |
+| Comments and setup instructions | [Run locally](bank_app/README.md#run-locally) covers [dependencies](bank_app/requirements.txt), tests, database initialization and startup. Inline comments explain safeguards in the schema and client. |
 
 The unit tests use mocks. For a live check, follow the setup guide and run
 `python bank_app/api_client.py` in a second terminal. Open
