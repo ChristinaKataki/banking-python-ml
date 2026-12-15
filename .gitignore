@@ -4,3 +4,4 @@ __pycache__/
 .env
 !/.env
 .env.*
+/machine_learning/data/loan_applications.csv

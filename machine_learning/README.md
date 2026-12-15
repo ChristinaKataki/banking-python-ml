@@ -1,55 +1,47 @@
-# Predicting loan approval
+# Loan approval study
 
-Each row in [loan_applications.csv](loan_applications.csv) represents one
-fictional application. The question is whether the bank approved it.
-We have no information about repayment.
+We want to predict whether a lender approved a mortgage application. Wooldridge’s
+`loanapp` dataset records actual lending decisions for 1,989 applications.
+Of these, 1,745 were approved and 244 were denied. Approvals include 61 offers
+that applicants chose not to accept.
 
-## What the columns mean
+## Get the data
 
-| Column | Meaning | Values in the simulation |
-| --- | --- | --- |
-| `income` | Annual applicant income | 20,000 to 120,000 in steps of 1,000 |
-| `credit_score` | Fictional credit rating, higher is better | Integers from 450 to 850 |
-| `loan_amount` | Principal requested | 2,000 to 50,000 in steps of 500 |
-| `loan_term` | Repayment period in months | 12, 24, 36, 48 or 60 |
-| `employment_status` | Applicant's work arrangement | employed or self-employed |
-| `loan_approved` | Decision to predict | 1 means approved, 0 means rejected |
-
-The first five columns are model inputs. Keep the decision separate.
-Income and principal use the same unspecified currency. We assume annual
-income and monthly terms because the brief gives no explicit units.
-
-## How we created the data
-
-Part 2 of the [brief](../Validata%20Group_Python_ML%20Task%20%282%29.pdf)
-allows expanding its example. We kept the three sample rows unchanged
-and generated 997 more. This gives both models the same five inputs
-without requiring a download or access to applicant records.
-
-[generate_data.py](generate_data.py) samples each input independently
-and uniformly from the values above. It divides the principal by the
-term to estimate a monthly payment, ignoring interest. It then divides
-that payment by monthly income.
-
-A credit score of 650 and a payment of 20% of monthly income give a 50%
-approval probability. A higher credit score raises the probability.
-A larger payment share lowers it. The script converts the combined score
-to a probability with a logistic function and draws a random decision.
-Employment status has no effect on generated decisions by design.
-The original three decisions come directly from the brief.
-
-The thresholds and weights are invented. The study can compare how
-well models learn this simulation. It cannot establish real bank policy,
-fairness or readiness for deployment.
-
-## Reproduce the CSV
-
-The raw CSV is included. To overwrite it with the same sample, run
-this command from the repository root using Python 3.12.
+From the repository root, run the following command with Python 3.12 and an
+internet connection. No sign-in, extra packages or database setup is needed.
 
 ```sh
-python machine_learning/generate_data.py
+python machine_learning/download_data.py
 ```
 
-The generator uses only the Python standard library. The fixed seed
-(42) repeats the same random choices on each run.
+The script downloads a [fixed version of the CSV](https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/cc03c29690889dbe83089f5206e2422db8c3f71f/csv/wooldridge/loanapp.csv)
+from Rdatasets. Each run replaces the local file
+`machine_learning/data/loan_applications.csv`. Git ignores this file.
+
+## What we keep
+
+The first five columns describe the application. The last column is the outcome
+we want to predict. We keep the original names so you can look them up in the
+[Wooldridge data dictionary](https://vincentarelbundock.github.io/Rdatasets/doc/wooldridge/loanapp.html).
+
+| Column | Meaning |
+| --- | --- |
+| `appinc` | Applicant income in thousands of dollars |
+| `loanamt` | Loan amount in thousands of dollars |
+| `term` | Loan term in months |
+| `self` | 1 if self-employed, 0 otherwise |
+| `chist` | 0 if accounts were at least 60 days delinquent, 1 otherwise |
+| `approve` | 1 if approved, 0 if denied |
+
+We exclude `action` and `reject` because both reveal the lender’s decision.
+Using either as an input would give the model the answer during training.
+
+The credit history flag is a rough measure and provides no numerical credit
+score. Historical lending decisions can reflect bias. This study cannot tell
+us whether an applicant would repay a loan or whether a decision was fair.
+
+## Original study
+
+W. C. Hunter and M. B. Walker (1996), “The Cultural Affinity Hypothesis and
+Mortgage Lending Decisions,” *Journal of Real Estate Finance and Economics*
+13, 57–70.
