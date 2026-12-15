@@ -50,7 +50,7 @@ Write a pytest test with each route. Follow one bank through the four operations
 
 - [x] **VAL-023 — Train K-nearest neighbors (KNN).** Scale numeric inputs within each training fold. Explain how nearby examples vote and choose the number of neighbors using training data.
 - [x] **VAL-024 — Train a decision tree.** Explain one decision path and choose a depth using training data.
-- [ ] **VAL-025 — Compare results.** Report accuracy, precision, recall and F1 for both models on the same held-out test rows. Explain what each type of mistake means.
+- [x] **VAL-025 — Compare results.** Report accuracy, precision, recall and F1 for both models on the same held-out test rows. Explain what each type of mistake means.
 - [ ] **VAL-026 — Examine feature importance.** Identify influential inputs and explain why importance alone cannot establish cause.
 - [ ] **VAL-027 — Recommend a model.** Justify the choice using the results and error costs. Describe limitations and what the bank should verify before use.
 
