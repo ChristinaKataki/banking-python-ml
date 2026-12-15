@@ -80,6 +80,49 @@ The selected fields are complete, so the script flags missing values or
 unexpected categories for review.
 
 Numeric values stay in their original units. KNN needs scaling because it
-compares distances. Its training pipeline will fit the scaler on each
+compares distances. Its training pipeline fits the scaler on each
 training fold to keep validation and test data out of that calculation.
 The decision tree can use the original units.
+
+## Train K-nearest neighbors (KNN)
+
+Run `python machine_learning/train_knn.py` from the repository root.
+The script reads [train.csv](data/processed/train.csv) and prints the mean
+validation scores for each candidate and the best k for each metric.
+
+KNN finds the `k` closest training applications by Euclidean distance.
+Each gets one vote. For example, if three of five neighbors were approved,
+KNN predicts approval. Odd values of `k` avoid tied votes between the two
+outcomes.
+
+Income and loan amounts use much larger numbers than loan terms or credit
+scores. To keep their units from dominating distance, the pipeline subtracts
+each numeric feature’s training mean and divides by its standard deviation.
+The binary self-employment flag stays at 0 or 1.
+
+### Choosing k
+
+`GridSearchCV` divides the 3,415 training rows into five folds with similar
+approval rates. For each candidate, it fits the scaler and KNN on four folds
+and validates on the fifth. Each fold serves as validation once.
+
+| Neighbors | Accuracy | Precision | Recall | Specificity | F1 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 0.9452 | 0.9583 | 0.9534 | 0.9318 | 0.9558 |
+| 5 | **0.9529** | **0.9624** | **0.9619** | **0.9380** | **0.9621** |
+| 7 | 0.9499 | 0.9609 | 0.9586 | 0.9357 | 0.9597 |
+| 9 | 0.9482 | 0.9595 | 0.9572 | 0.9333 | 0.9583 |
+| 11 | 0.9482 | 0.9621 | 0.9544 | **0.9380** | 0.9582 |
+
+Accuracy measures the share of all decisions predicted correctly. Precision
+measures how many predicted approvals were actual approvals. Recall
+(sensitivity) measures how many actual approvals the model identified.
+
+Specificity measures how many actual rejections the model identified.
+Setting `pos_label=0` calculates recall for rejections. Both 5 and 11 neighbors
+identified 1,210 of 1,290 rejections across the five validation folds.
+
+F1 balances precision and recall for approvals. With `refit="f1"`, the
+search selects the highest mean F1 and refits the pipeline with five
+neighbors on all 3,415 training rows. The 854 test rows remain reserved
+for the final comparison with the decision tree.
