@@ -46,7 +46,7 @@ file unchanged.
   model inputs is also unique.
 - Annual income ranges from 200,000 to 9,900,000, loan amounts from 300,000
   to 39,500,000 and loan terms from 2 to 20. Credit scores fall within
-  300–900. Self-employment has two values, `Yes` and `No`.
+  300-900. Self-employment has two values, `Yes` and `No`.
 - 28 applications report a residential asset value of −100,000. The cause
   is unknown. This field is outside the five model inputs, so all rows
   remain in the study.
@@ -177,11 +177,11 @@ across all 60 configurations.
 
 | Metric | Best criterion | Best depth limits | Best mean score |
 | --- | --- | --- | ---: |
-| Accuracy | Gini | 20–30 | 0.9818 |
+| Accuracy | Gini | 20-30 | 0.9818 |
 | Precision | Both | 1 | 0.9949 |
 | Recall | Both | 2 | 0.9991 |
 | Specificity | Both | 1 | 0.9922 |
-| F1 | Gini | 20–30 | 0.9854 |
+| F1 | Gini | 20-30 | 0.9854 |
 
 Both training scripts use [validation.py](validation.py) to define the
 metrics, print the mean scores and list tied winners for each metric.

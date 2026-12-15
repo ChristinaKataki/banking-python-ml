@@ -4,7 +4,7 @@ Manage banks through a Flask web interface, a JSON API or a Python client.
 They share a Microsoft SQL Server database. The [loan study](machine_learning/README.md) in the
 [project brief](Validata%20Group_Python_ML%20Task%20%282%29.pdf) is a separate task.
 
-[Architecture](ARCHITECTURE.md) · [Route tests](bank_app/tests/README.md) · [API examples](#create-a-bank)
+[Submission checklist](SUBMISSION.md) · [Architecture](ARCHITECTURE.md) · [Route tests](bank_app/tests/README.md) · [API examples](#create-a-bank)
 
 ## Run locally
 
