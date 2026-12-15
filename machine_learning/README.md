@@ -154,6 +154,25 @@ can miss patterns, while deep trees can fit details specific to training
 examples. Grid search tests both criteria at every limit from 1 through 30
 using the same five training folds as KNN.
 
+#### Best F1 configuration for each criterion
+
+Each row shows the five validation metrics for one configuration, averaged
+over the same five folds.
+
+| Criterion | `max_depth` | Accuracy | Precision | Recall | Specificity | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gini | 20 | 0.9818 | 0.9841 | 0.9868 | 0.9736 | **0.9854** |
+| Entropy | 15 | 0.9798 | 0.9818 | 0.9859 | 0.9698 | 0.9838 |
+
+Gini achieved the highest mean F1. Every limit from 20 through 30 tied
+for that score, so grid search selected the first one, 20. The tree
+refitted on all 3,415 training rows reached an actual depth of 16.
+
+#### Best configurations by metric
+
+Each row identifies the settings that maximized that metric independently
+across all 60 configurations.
+
 | Metric | Best criterion | Best depth limits | Best mean score |
 | --- | --- | --- | ---: |
 | Accuracy | Gini | 20–30 | 0.9818 |
@@ -161,11 +180,6 @@ using the same five training folds as KNN.
 | Recall | Both | 2 | 0.9991 |
 | Specificity | Both | 1 | 0.9922 |
 | F1 | Gini | 20–30 | 0.9854 |
-
-Gini’s best mean F1 was 0.9854. Entropy peaked at 0.9838 with a depth
-limit of 15. Grid search selects the first candidate in an exact F1 tie,
-so the selected limit is 20. After refitting on all 3,415 training rows,
-the longest path uses 16 questions.
 
 Both training scripts use [validation.py](validation.py) to define the
 metrics, print the mean scores and list tied winners for each metric.
