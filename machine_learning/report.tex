@@ -28,7 +28,7 @@ This study compares two methods for predicting recorded loan decisions from five
 \section{Applications and outcomes}
 The \href{https://www.kaggle.com/datasets/architsharma01/loan-approval-prediction-dataset}{\textit{Loan Approval Prediction Dataset} (Archit Sharma, Kaggle)} contains 4,269 applications, including 2,656 approvals and 1,613 rejections. Predicting approval for every applicant would give 62.2\% accuracy while missing every rejection. The comparison therefore examines errors in both directions.
 
-The analysis retained annual income, loan amount, loan term, CIBIL score and self-employment. The last field distinguishes self-employed applicants from everyone else. It cannot distinguish salaried applicants from unemployed applicants. No two rows matched on all five inputs, and none had missing values. The 28 negative residential asset values were in an unused column, so all applications remained in the study.
+The analysis retained annual income, loan amount, loan term, CIBIL score and self-employment. The last field distinguishes self-employed applicants from everyone else. No two rows matched on all five inputs, and none had missing values. The 28 negative residential asset values were in an unused column, so all applications remained in the study.
 
 \section{Model selection}
 The analysis encoded approval and self-employment as separate binary indicators. A stratified random split preserved the approval rate in both the training set (3,415 applications) and the test set (854). Each candidate used the same five training folds. In each round, 2,732 applications supplied the training examples and 683 supplied the validation examples.
