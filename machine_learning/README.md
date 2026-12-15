@@ -229,3 +229,36 @@ The tree made 11 errors compared with 34 for KNN and scored higher on all
 five metrics on this split. These scores measure agreement with recorded
 decisions. The dataset gives no repayment outcomes, so the scores cannot
 establish which model would reduce loan defaults.
+
+## Which inputs mattered most?
+
+Run `python machine_learning/feature_importance.py` from the repository root.
+Both models relied most on the CIBIL credit score. Shuffling that column
+reduced the decision tree’s F1 from 0.9897 to about 0.6465 on average.
+
+The script uses **permutation importance**. It shuffles one column among
+the 854 test applications while keeping the other inputs, recorded decisions
+and fitted model fixed. It subtracts the resulting F1 from the original F1.
+A larger drop indicates greater reliance on that input.
+
+Each cell shows the mean F1 drop ± one standard deviation across 30 shuffles.
+Both models use the same shuffles. The spread describes variation across
+shuffles on this test set.
+
+| Input | KNN | Decision tree |
+| --- | ---: | ---: |
+| CIBIL score | 0.3219 ± 0.0123 | 0.3432 ± 0.0131 |
+| Loan term | 0.0389 ± 0.0056 | 0.0401 ± 0.0043 |
+| Annual income | 0.0219 ± 0.0052 | 0.0398 ± 0.0041 |
+| Loan amount | 0.0196 ± 0.0043 | 0.0417 ± 0.0040 |
+| Self-employment | 0.0002 ± 0.0030 | 0.0001 ± 0.0007 |
+
+Loan term ranked second for KNN. For the tree, the drops for loan amount,
+term and income were close relative to their variation. Shuffling
+self-employment barely changed either model’s F1 on average.
+
+Shuffling can create unusual combinations, such as a large loan paired
+with a very low income. Related inputs can also carry overlapping information.
+These scores describe how the fitted models use this dataset. They cannot
+establish why a lender made a decision or whether changing one input would
+cause a different outcome.
