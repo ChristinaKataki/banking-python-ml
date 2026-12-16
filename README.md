@@ -9,7 +9,3 @@ guide, dependencies and code. Choose a project to get started.
 | [2. Loan approval prediction](machine_learning/) | Compare KNN and a decision tree on 4,269 loan applications using pandas and scikit-learn. | [Run the study](machine_learning/README.md#run-the-study) · [Report (PDF)](machine_learning/report.pdf) · [Prepared data](machine_learning/data/processed/) |
 
 The loan study runs entirely from CSV files. Only the bank app needs SQL Server.
-
-## Assignment
-
-[Project brief (PDF)](Validata%20Group_Python_ML%20Task%20%282%29.pdf) · [Submission checklist](SUBMISSION.md) · [Backlog](BACKLOG.md)
